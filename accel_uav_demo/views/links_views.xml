@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<!-- Flow links: next-step buttons (header) + smart buttons back/forward. Generated for the end-to-end chain. -->
+    <record id="crm_lead_form_accel_flow" model="ir.ui.view">
+        <field name="name">crm.lead.form.accel.flow</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside"><button name="action_accel_open_tenders" type="object" class="oe_stat_button" icon="fa-gavel" invisible="accel_tender_count == 0"><field name="accel_tender_count" widget="statinfo" string="Tender"/></button></xpath>
+            <xpath expr="//header" position="inside"><button name="action_accel_create_tender" type="object" string="Create Tender" class="btn-primary" invisible="accel_tender_count &gt; 0 or type != 'opportunity'"/></xpath>
+        </field>
+    </record>
+    <record id="tender_form_accel_flow" model="ir.ui.view">
+        <field name="name">accel.tender.form.flow</field>
+        <field name="model">accel.tender</field>
+        <field name="inherit_id" ref="accel_uav_demo.view_accel_tender_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('alert')]" position="before"><div class="oe_button_box" name="button_box"><button name="action_open_lead" type="object" class="oe_stat_button" icon="fa-handshake-o" invisible="not lead_id"><div class="o_stat_info"><span class="o_stat_text">CRM Lead</span></div></button><button name="action_open_trial_mo" type="object" class="oe_stat_button" icon="fa-cogs" invisible="not trial_production_id"><div class="o_stat_info"><span class="o_stat_text">Trial Unit MO</span></div></button><button name="action_open_flights" type="object" class="oe_stat_button" icon="fa-plane" invisible="not trial_production_id"><div class="o_stat_info"><span class="o_stat_text">Flight Tests</span></div></button><button name="action_open_order" type="object" class="oe_stat_button" icon="fa-shopping-cart" invisible="not sale_order_id"><div class="o_stat_info"><span class="o_stat_text">Quotation / Order</span></div></button></div></xpath>
+        </field>
+    </record>
+    <record id="sale_order_form_accel_flow" model="ir.ui.view">
+        <field name="name">sale.order.form.accel.flow</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside"><button name="action_accel_open_tender" type="object" class="oe_stat_button" icon="fa-gavel" invisible="not accel_tender_id"><div class="o_stat_info"><span class="o_stat_text">Tender</span></div></button><button name="action_accel_open_amc" type="object" class="oe_stat_button" icon="fa-calendar-check-o" invisible="accel_amc_count == 0"><field name="accel_amc_count" widget="statinfo" string="AMC Contract"/></button></xpath>
+            <xpath expr="//header" position="inside"><button name="action_accel_create_amc" type="object" string="Create AMC Contract" invisible="state != 'sale' or accel_amc_count &gt; 0"/></xpath>
+        </field>
+    </record>
+    <record id="mrp_production_form_accel_flow" model="ir.ui.view">
+        <field name="name">mrp.production.form.accel.flow</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside"><button name="action_accel_open_tender" type="object" class="oe_stat_button" icon="fa-gavel" invisible="not accel_tender_id"><div class="o_stat_info"><span class="o_stat_text">Tender</span></div></button><button name="action_accel_open_pos" type="object" class="oe_stat_button" icon="fa-shopping-basket" invisible="accel_po_count == 0"><field name="accel_po_count" widget="statinfo" string="Purchase Orders"/></button><button name="action_accel_open_transfers" type="object" class="oe_stat_button" icon="fa-truck" invisible="accel_transfer_count == 0"><field name="accel_transfer_count" widget="statinfo" string="WH Transfers"/></button><button name="action_accel_open_flights" type="object" class="oe_stat_button" icon="fa-plane" invisible="accel_flight_count == 0"><field name="accel_flight_count" widget="statinfo" string="Flight Tests"/></button><button name="action_accel_open_disposition" type="object" class="oe_stat_button" icon="fa-exclamation-triangle" invisible="not accel_disposition_id"><div class="o_stat_info"><span class="o_stat_text">QC Disposition</span></div></button></xpath>
+            <xpath expr="//header" position="inside"><button name="action_accel_create_rfq" type="object" string="Buy Short Components (RFQ)" invisible="state in ('draft','done','cancel')"/><button name="action_accel_create_transfer" type="object" string="Transfer from WH-1 to WH-2" invisible="state in ('draft','done','cancel')"/><button name="action_accel_create_flight_test" type="object" string="Create Flight Test" class="btn-primary" invisible="state != 'done' or accel_flight_count &gt; 0"/></xpath>
+        </field>
+    </record>
+    <record id="flight_form_accel_flow" model="ir.ui.view">
+        <field name="name">accel.flight.test.form.flow</field>
+        <field name="model">accel.flight.test</field>
+        <field name="inherit_id" ref="accel_uav_demo.view_accel_flight_test_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside"><button name="action_accel_open_mo" type="object" class="oe_stat_button" icon="fa-cogs" invisible="not production_id"><div class="o_stat_info"><span class="o_stat_text">Manufacturing Order</span></div></button><button name="action_accel_open_cas" type="object" class="oe_stat_button" icon="fa-wrench" invisible="accel_ca_count == 0"><field name="accel_ca_count" widget="statinfo" string="Corrective Actions"/></button></xpath>
+        </field>
+    </record>
+    <record id="ca_form_accel_flow" model="ir.ui.view">
+        <field name="name">accel.corrective.action.form.flow</field>
+        <field name="model">accel.corrective.action</field>
+        <field name="inherit_id" ref="accel_uav_demo.view_accel_corrective_action_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside"><button name="action_open_eco" type="object" class="oe_stat_button" icon="fa-exchange" invisible="not eco_id"><div class="o_stat_info"><span class="o_stat_text">Engineering Change</span></div></button><button name="action_open_flight" type="object" class="oe_stat_button" icon="fa-plane" invisible="not flight_test_id"><div class="o_stat_info"><span class="o_stat_text">Flight Test</span></div></button></xpath>
+        </field>
+    </record>
+    <record id="eco_form_accel_flow" model="ir.ui.view">
+        <field name="name">mrp.eco.form.accel.flow</field>
+        <field name="model">mrp.eco</field>
+        <field name="inherit_id" ref="mrp_plm.mrp_eco_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside"><button name="action_accel_open_ca" type="object" class="oe_stat_button" icon="fa-wrench" invisible="accel_ca_count == 0"><field name="accel_ca_count" widget="statinfo" string="Corrective Action"/></button></xpath>
+        </field>
+    </record>
+    <record id="ticket_form_accel_flow" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.accel.flow</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside"><button name="action_view_corrective_action" type="object" class="oe_stat_button" icon="fa-wrench" invisible="not accel_ca_id"><div class="o_stat_info"><span class="o_stat_text">Corrective Action (R&amp;D)</span></div></button></xpath>
+            <xpath expr="//header" position="inside"><button name="action_accel_raise_ca" type="object" string="Raise Corrective Action to R&amp;D" invisible="accel_ca_id"/></xpath>
+        </field>
+    </record>
+    <record id="amc_form_accel_flow" model="ir.ui.view">
+        <field name="name">accel.amc.contract.form.flow</field>
+        <field name="model">accel.amc.contract</field>
+        <field name="inherit_id" ref="accel_uav_demo.view_accel_amc_contract_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside"><button name="action_open_sale_order" type="object" class="oe_stat_button" icon="fa-shopping-cart" invisible="not sale_order_id"><div class="o_stat_info"><span class="o_stat_text">Sales Order</span></div></button></xpath>
+        </field>
+    </record>
+</odoo>

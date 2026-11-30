@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="accel_uav_demo.Dashboard">
+        <div t-attf-class="accel_dash ad_{{key}}">
+            <t t-if="state.data">
+                <header class="ad_hd">
+                    <div>
+                        <div class="ad_eyebrow" t-esc="state.data.eyebrow"/>
+                        <h1 t-esc="state.data.title"/>
+                        <p><t t-esc="state.data.subtitle"/> · <span t-esc="state.data.note"/></p>
+                    </div>
+                    <div class="ad_tools">
+                        <t t-if="state.data.can_mine">
+                            <button class="ad_chip" t-att-class="state.mine ? 'on' : ''" t-on-click="() => this.toggleMine(true)">My items</button>
+                            <button class="ad_chip" t-att-class="!state.mine ? 'on' : ''" t-on-click="() => this.toggleMine(false)">All</button>
+                        </t>
+                        <t t-foreach="periods" t-as="p" t-key="p[0]">
+                            <button class="ad_chip" t-att-class="state.period === p[0] ? 'on' : ''" t-on-click="() => this.setPeriod(p[0])"><t t-esc="p[1]"/></button>
+                        </t>
+                        <button class="ad_chip live" t-on-click="() => this.load()">● Live · refresh</button>
+                    </div>
+                </header>
+
+                <section class="ad_kpis" t-att-class="state.loading ? 'loading' : ''">
+                    <t t-foreach="state.data.kpis" t-as="k" t-key="k_index">
+                        <div t-attf-class="ad_kpi tone_{{k.tone}} {{k.action ? 'click' : ''}}" t-att-role="k.action ? 'button' : false"
+                             t-att-tabindex="k.action ? 0 : false" t-on-click="() => this.open(k.action)">
+                            <span class="ad_go" t-if="k.action">Open ›</span>
+                            <div class="ad_l" t-esc="k.label"/>
+                            <div class="ad_v" t-esc="k.value"/>
+                            <div class="ad_d" t-if="k.sub" t-esc="k.sub"/>
+                        </div>
+                    </t>
+                </section>
+
+                <section class="ad_rows" t-att-class="state.loading ? 'loading' : ''">
+                    <div class="ad_row" t-foreach="state.data.rows" t-as="row" t-key="row_index">
+                        <article class="ad_card" t-foreach="row" t-as="b" t-key="b_index" t-att-style="'flex: ' + basis(b)">
+                            <h3 t-esc="b.title"/>
+                            <div class="ad_s" t-esc="b.sub"/>
+
+                            <t t-if="b.type === 'bars'">
+                                <div t-if="!b.rows.length" class="ad_empty">No data yet</div>
+                                <div t-foreach="b.rows" t-as="r" t-key="r_index" t-attf-class="ad_bar {{r.action ? 'click' : ''}}" t-on-click="() => this.open(r.action)">
+                                    <span class="lbl" t-esc="r.label"/>
+                                    <span class="trk"><i t-attf-style="width: {{r.pct}}%"/></span>
+                                    <b t-esc="r.text"/>
+                                </div>
+                                <div class="ad_note" t-if="b.note" t-esc="b.note"/>
+                            </t>
+
+                            <t t-elif="b.type === 'table'">
+                                <div t-if="!b.rows.length" class="ad_empty" t-esc="b.empty"/>
+                                <div class="ad_tw" t-if="b.rows.length">
+                                    <table>
+                                        <thead><tr><th t-foreach="b.cols" t-as="col" t-key="col_index" t-esc="col"/></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="b.rows" t-as="r" t-key="r_index" t-attf-class="{{r.action ? 'click' : ''}}" t-on-click="() => this.open(r.action)">
+                                                <td t-foreach="r.cells" t-as="cell" t-key="cell_index">
+                                                    <span t-if="cell.b" t-attf-class="ad_badge {{cell.b}}" t-esc="cell.t"/>
+                                                    <t t-else="" t-esc="cell.t"/>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="ad_note" t-if="b.note" t-esc="b.note"/>
+                            </t>
+
+                            <t t-elif="b.type === 'donut'">
+                                <div class="ad_donutwrap">
+                                    <div class="ad_donut" t-att-style="'background: ' + b.gradient"><span t-esc="b.center"/></div>
+                                    <div class="ad_legend">
+                                        <div t-if="!b.parts.length" class="ad_empty">No data yet</div>
+                                        <div t-foreach="b.parts" t-as="pp" t-key="pp_index" t-attf-class="{{pp.action ? 'click' : ''}}" t-on-click="() => this.open(pp.action)">
+                                            <i t-att-style="'background:' + pp.color"/><t t-esc="pp.label"/> · <b t-esc="pp.text"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <t t-elif="b.type === 'alerts'">
+                                <div t-if="!b.items.length" class="ad_empty">Nothing needs attention</div>
+                                <div t-foreach="b.items" t-as="it" t-key="it_index" t-attf-class="ad_alert {{it.tone}} {{it.action ? 'click' : ''}}" t-on-click="() => this.open(it.action)">
+                                    <span t-esc="it.text"/><span class="arrow" t-if="it.action">›</span>
+                                </div>
+                            </t>
+                        </article>
+                    </div>
+                </section>
+                <footer class="ad_foot">Updated <t t-esc="state.data.date"/> · every tile, bar, row and alert opens the records behind it</footer>
+            </t>
+            <div t-else="" class="ad_empty ad_loading">Loading…</div>
+        </div>
+    </t>
+
+    <t t-name="accel_uav_demo.Trace">
+        <div class="accel_dash ad_trace">
+            <header class="ad_hd">
+                <div>
+                    <div class="ad_eyebrow">Traceability by serial</div>
+                    <h1>Type a serial number, see its whole life</h1>
+                    <p>Drone, sub-assembly or component – purchase to field repair, in one screen</p>
+                </div>
+            </header>
+
+            <div class="ad_search">
+                <div class="ad_in">
+                    <i class="fa fa-search"/>
+                    <input type="text" placeholder="Serial number, e.g. DRN-ACE-26-0002" t-att-value="state.query" t-on-input="onInput" t-on-keydown="onKey" autocomplete="off"/>
+                    <div class="ad_sugg" t-if="state.suggestions.length">
+                        <div t-foreach="state.suggestions" t-as="s" t-key="s.id" class="ad_sug" t-on-click="() => this.traceById(s.id)">
+                            <b t-esc="s.name"/><span t-esc="s.product"/>
+                        </div>
+                    </div>
+                </div>
+                <button class="ad_btn" t-on-click="traceByName">Trace</button>
+            </div>
+
+            <div class="ad_alert bad" t-if="state.error"><span t-esc="state.error"/></div>
+            <div class="ad_card ad_empty ad_hero" t-if="!state.result and !state.error and !state.loading">
+                Start typing a serial number – suggestions appear as you type.<br/>You will see components, vendors, purchase orders, quality, tests, delivery, invoice, AMC and repairs.
+            </div>
+            <div class="ad_empty ad_loading" t-if="state.loading">Tracing…</div>
+
+            <t t-if="state.result and !state.loading">
+                <t t-set="r" t-value="state.result"/>
+                <article class="ad_card ad_id">
+                    <div class="ad_idrow">
+                        <div class="ad_idname">
+                            <div class="ad_eyebrow" t-esc="r.lot.serial_policy"/>
+                            <div class="ad_big click" t-on-click="() => this.open(r.lot.lot_action)" t-esc="r.lot.name"/>
+                        </div>
+                        <span t-attf-class="ad_badge {{r.lot.tone}}" t-esc="r.lot.status"/>
+                        <span t-if="r.lot.delivered" t-attf-class="ad_badge {{r.lot.warranty_ok ? 'info' : 'bad'}}"><t t-esc="r.lot.warranty_ok ? 'In warranty' : 'Warranty over'"/></span>
+                        <span t-if="r.lot.open_tickets" class="ad_badge warn"><t t-esc="r.lot.open_tickets"/> open ticket(s)</span>
+                    </div>
+                    <div class="ad_kv">
+                        <div>Product<b t-esc="r.lot.product"/></div>
+                        <div t-if="r.lot.bom">BOM revision<b t-esc="r.lot.bom"/></div>
+                        <div t-if="r.lot.mo">Built in<b class="click" t-on-click="() => this.open(r.lot.mo_action)" t-esc="r.lot.mo"/></div>
+                        <div t-if="r.lot.customer">Customer<b class="click" t-on-click="() => this.open(r.lot.customer_action)" t-esc="r.lot.customer"/></div>
+                        <div t-if="r.lot.delivered">Delivered<b t-esc="r.lot.delivered"/></div>
+                        <div t-if="r.lot.warranty">Warranty until<b t-esc="r.lot.warranty"/></div>
+                        <div t-if="r.lot.receipt">Purchased<b t-esc="r.lot.receipt"/></div>
+                    </div>
+                </article>
+
+                <div class="ad_row">
+                    <article class="ad_card" style="flex: 7 1 30rem">
+                        <div class="ad_seg">
+                            <button t-att-class="tab === 'components' ? 'on' : ''" t-on-click="() => this.setTab('components')">Components inside (<t t-esc="r.components.length"/>)</button>
+                            <button t-att-class="tab === 'used' ? 'on' : ''" t-on-click="() => this.setTab('used')">Used in units (<t t-esc="r.used_in.length"/>)</button>
+                        </div>
+                        <div class="ad_tw" t-if="tab === 'components'">
+                            <div t-if="!r.components.length" class="ad_empty">No serial-tracked components recorded inside this serial.</div>
+                            <table t-if="r.components.length">
+                                <thead><tr><th>Component</th><th>Serial</th><th>Vendor</th><th>PO</th><th>Received</th><th>QC</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="r.components" t-as="c" t-key="c_index" class="click" t-on-click="() => this.traceById(c.lot_id)">
+                                        <td><span t-esc="'— '.repeat(c.level)"/><t t-esc="c.product"/></td>
+                                        <td><b t-esc="c.lot"/></td>
+                                        <td><span t-attf-class="{{c.vendor_action ? 'lnk' : ''}}" t-on-click.stop="() => this.open(c.vendor_action)" t-esc="c.vendor"/></td>
+                                        <td><span t-attf-class="{{c.po_action ? 'lnk' : ''}}" t-on-click.stop="() => this.open(c.po_action)" t-esc="c.po"/></td>
+                                        <td t-esc="c.received"/>
+                                        <td><span t-attf-class="ad_badge {{c.qc_tone}}" t-esc="c.qc"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="ad_note" t-if="r.components.length">Click a row to trace that component serial.</div>
+                        </div>
+                        <div class="ad_tw" t-if="tab === 'used'">
+                            <div t-if="!r.used_in.length" class="ad_empty">This serial has not been used in any unit.</div>
+                            <table t-if="r.used_in.length">
+                                <thead><tr><th>Unit</th><th>Product</th><th>Built in MO</th><th>Delivered to</th><th>Delivered</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="r.used_in" t-as="u" t-key="u_index" class="click" t-on-click="() => this.traceById(u.lot_id)">
+                                        <td><b t-esc="u.lot"/></td><td t-esc="u.product"/>
+                                        <td><span class="lnk" t-on-click.stop="() => this.open(u.mo_action)" t-esc="u.mo"/></td>
+                                        <td t-esc="u.customer"/><td t-esc="u.delivered"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="ad_card" style="flex: 5 1 22rem">
+                        <h3>Life of this serial</h3><div class="ad_s">Newest first · click an event to open it</div>
+                        <div class="ad_tl">
+                            <div t-if="!r.timeline.length" class="ad_empty">No events yet</div>
+                            <div t-foreach="r.timeline" t-as="e" t-key="e_index" t-attf-class="ad_ev {{e.tone}} {{e.action ? 'click' : ''}}" t-on-click="() => this.open(e.action)">
+                                <b t-esc="e.title"/><span><t t-esc="e.date"/> <t t-if="e.sub">· <t t-esc="e.sub"/></t></span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="ad_row">
+                    <article class="ad_card" style="flex: 1 1 18rem" t-foreach="[['Sales &amp; finance', r.cards.sales], ['Quality &amp; tests', r.cards.quality], ['After-sales', r.cards.service]]" t-as="cd" t-key="cd_index">
+                        <h3 t-out="cd[0]"/>
+                        <div class="ad_mini">
+                            <div t-foreach="cd[1]" t-as="kv" t-key="kv_index" t-attf-class="{{kv.action ? 'click' : ''}}" t-on-click="() => this.open(kv.action)">
+                                <span t-esc="kv.k"/><b t-esc="kv.v"/>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

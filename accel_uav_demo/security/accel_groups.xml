@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_accel" model="ir.module.category">
+        <field name="name">AccelUAV Teams</field>
+        <field name="description">Team roles used for the AccelUAV demo (each team sees only its own work).</field>
+        <field name="sequence">90</field>
+    </record>
+
+    <record id="group_accel_mgmt" model="res.groups">
+        <field name="name">Management (read all custom records)</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+    <record id="group_accel_tender" model="res.groups">
+        <field name="name">Sales &amp; Tender Team</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_supply" model="res.groups">
+        <field name="name">Supply Chain / Purchase Team</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_rnd" model="res.groups">
+        <field name="name">R&amp;D / Design Team</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_flight" model="res.groups">
+        <field name="name">Flight Test Team</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_qc" model="res.groups">
+        <field name="name">QC In-charge Committee</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_store1" model="res.groups">
+        <field name="name">Stores In-charge – WH-1</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+    <record id="group_accel_store2" model="res.groups">
+        <field name="name">Stores In-charge – WH-2</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+    <record id="group_accel_service" model="res.groups">
+        <field name="name">Service / AMC Team</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_hr" model="res.groups">
+        <field name="name">HR &amp; Training Team</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_finance" model="res.groups">
+        <field name="name">Finance Team (dashboard)</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_production" model="res.groups">
+        <field name="name">Production Team (dashboard)</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_accel_field_engineer" model="res.groups">
+        <field name="name">Field Engineer (sees only own visits)</field>
+        <field name="category_id" ref="module_category_accel"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>
