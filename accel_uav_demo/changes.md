@@ -127,3 +127,73 @@ Location: `/home/csl/Desktop/odoo_18/demo_modules/odoo_demo_env/accel_uav_demo`.
 - **What:** The "Quality checks" card and the timeline on Traceability by Serial now also include the checks done on the MO that built the serial.
 - **Why:** Final QC checks are saved against the MO, not the serial, so the card showed "0 pass / 0 fail".
 - **Impact:** DRN-ACE-26-0010 now shows its real pass/fail count.
+
+## 21. Demo steps run from the backend (R&D loop)
+- **What:** ECO0004 (second connector set on the Flight Controller Kit) was approved by QC (Sunita Sharma) and applied: BOM FCK-R1 is now revision 2 with 2 male connectors. The corrective action "Recurring failure: [GIM-3A]" had its root cause filled in and an ECO raised from it.
+- **Why:** So the R&D / engineering part of the story is complete without manual clicking.
+- **Impact:** ECO0004 shows Effective; the gimbal corrective action now points to its own ECO. The open items "ECO-FCK-002" and "CAPA/0002" are no longer left for a live click.
+
+## 22. No surprise "Access Error" after a next-step button
+- **What:** Every next-step button (Create Tender, Build Trial Unit, Create Quotation, Buy Short Components, Transfer, Create Flight Test, Raise ECO, Create AMC, Raise Corrective Action) now opens the new record only if the logged-in user is allowed to see it. Otherwise the user stays on the same form, which now shows the new smart button.
+- **Why:** After "Build Trial Unit", a sales user was thrown into the MO screen, which reads quality checks they cannot see, and got an Access Error.
+- **Impact:** The error appears only if the user clicks a smart button they have no rights for. Admin has read/write/create/delete on every business model (checked), so admin never sees it; only Odoo's internal log/wizard tables are excluded by design.
+
+## 23. Duplicate R&D spend rows removed
+- **What:** Deleted 3 duplicate cost lines (environmental test, EMI/EMC test, field test logistics) that had been created twice by the demo data loader.
+- **Why:** The R&D spend list and dashboard double-counted test costs (₹7.53 L shown instead of ₹3.87 L).
+- **Impact:** R&D spend is now correct: tests ₹3.66 L + engineering timesheets ₹21,600.
+
+## 24. Purchase / Supply Chain team can open Manufacturing
+- **What:** The "Supply Chain / Purchase Team" role now includes Manufacturing User.
+- **Why:** The Confirm / Buy Short Components / Transfer buttons live on the Manufacturing Order, and Suresh Reddy could not even see the Manufacturing app.
+- **Impact:** Suresh can open MOs, confirm them and raise RFQs and transfers.
+
+## 25. Opening a record no longer fails because of the little counters on smart buttons
+- **What:** The counters on smart buttons (flight tests, purchase orders, transfers, AMC, corrective actions, tenders, tickets) are now counted with system rights.
+- **Why:** Suresh opened an MO and got "not allowed to access Flight / Field Test Report", because the form counts flight tests even though he has no right to open them.
+- **Impact:** Any user can open a form; the number shows on the smart button, and the access message appears only if the user clicks a button for a record they may not see.
+
+## 26. Flight Controller Kit serial added for WH2/MO/00023
+- **What:** One serial of the Flight Controller Kit (SUB-FCK-26-0102) was added to WH-2 stock and attached to the interceptor MO.
+- **Why:** The kit had no real stock in WH-2, so the MO reserved it with no serial and "Produce" failed ("You need to supply a Lot/Serial Number").
+- **Impact:** The MO can be produced.
+
+## 27. Backorder MO WH2/MO/00023-002 given Flight Controller Kit serials
+- **What:** Four Flight Controller Kit serials were stocked in WH-2 for the backorder MO (4 units) and the first one is marked as consumed for the unit being produced.
+- **Why:** The backorder is a new MO, so it had the same missing-serial problem as the first one.
+- **Impact:** The backorder can be produced one unit at a time.
+
+## 28. Buffer stock of in-house sub-assemblies in WH-2
+- **What:** Added serial-numbered stock to WH-2: Flight Controller Kit ×25 (SUB-FCK-26-0201…0225), Gimbal Camera Module ×25 (SUB-GIM-26-0201…0225), Ground Control Station ×10 and Swarm Telemetry Link ×10.
+- **Why:** These parts are made in-house and have no vendor, so the RFQ button cannot buy them; new orders failed at "Produce" with "You need to supply a Lot/Serial Number".
+- **Impact:** New drone orders and deliveries can use these units without extra stock fixes.
+
+## 29. Dashboards no longer fail for users who may open them
+- **What:** Read-only access added so every dashboard a user can open also loads for them: the Flight Test team can read R&D spend, prototypes, ECOs and engineering workload; Management can read payslip batches.
+- **Why:** Karan Malhotra (flight test) landed on the R&D dashboard and got "not allowed to access R&D Spend per Product".
+- **Impact:** All 15 demo users' own dashboards load without an Access Error (tested by script). Read-only: no extra edit rights were given.
+
+## 30. Flight Test team can read ECO stages (R&D dashboard landing)
+- **What:** Read-only access to ECO stages, types, tags and approval templates for the Flight Test team.
+- **Why:** After the previous fix Karan still got "not allowed to access ECO Stage" on login; the R&D dashboard shows ECO status.
+- **Impact:** Karan's landing dashboard now loads (checked by running the dashboard as Karan). Read-only.
+
+## 31. Traceability by Serial works for every team
+- **What:** The serial lookup now reads its data with system rights (read-only).
+- **Why:** Karan searched a serial and got "not allowed to access AMC covered unit"; a serial's story spans sales, purchase, quality, service and finance, and no single team can read all of it.
+- **Impact:** Anyone who can open the Traceability screen sees the full story of a serial (tested for all 15 users). Opening a linked record from it still checks the user's own rights, so the access message appears only on that click.
+
+## 32. Flow diagram corrected (AccelUAV_Flow.png / .html)
+- **What:** Fixed lines that no longer matched the system: purchases now receive into WH-2 (not WH-1), RFQ wording, biometric attendance marked "planned", e-invoice marked as needing the GST portal link, trial/order wording, removed the unverified "drawing and change sheet" claim. Added a strip for the 10 role dashboards + Traceability by Serial and a "next-step buttons" note.
+- **Why:** The diagram should only say what the demo really does.
+- **Impact:** Picture only; no system change.
+
+## 33. R&D spend data for more products + R&D dashboard opens on "Year"
+- **What:** Added recorded R&D costs for three more products: Vinashak-S Interceptor (the three trial-unit purchase orders P00015-P00017 converted to rupees, engineering hours, field-trial logistics), Flight Controller Kit (ECO0004 design hours and validation test) and Gimbal Camera Module (root-cause hours and vibration test). Added a prototype record for the interceptor. The R&D dashboard now opens on "Year" instead of "This month".
+- **Why:** On 1 December "This month" had no spend, so the R&D spend card showed ₹0 and "No data yet".
+- **Impact:** R&D spend per product shows 4 bars, each clickable to its cost lines. Totals: ACE-V ₹11,28,551; Vinashak-S ₹4,00,669; Flight Controller Kit ₹36,400; Gimbal ₹31,700; all products ₹15,97,320.
+
+## 34. Serial-less reservations removed; shortages now show up early
+- **What:** When an MO is confirmed or "Check availability" is clicked, empty reservations on serial/lot-tracked parts (reserved with no serial number) are dropped. The shortage maths for "Buy Short Components" and "Transfer from WH-1 to WH-2" now counts only stock and reservations that carry a serial. The buttons also leave a note on the MO listing parts they could not move or buy. Existing open MOs were cleaned.
+- **Why:** Odoo reserved serial parts without serials; the buttons believed it ("nothing to transfer / nothing to buy") and the error only came at "Produce".
+- **Impact:** A new MO shows "Not Available" with a red icon for any serial part without real stock; Transfer and RFQ buttons then act on it; Produce no longer fails for missing serials unless the part truly was never received.

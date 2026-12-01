@@ -85,7 +85,8 @@ class AccelTender(models.Model):
             'order_line': [Command.create({'product_id': self.product_id.id, 'product_uom_qty': self.tender_qty})],
         })
         self.sale_order_id = so
-        return {'type': 'ir.actions.act_window', 'res_model': 'sale.order', 'res_id': so.id, 'view_mode': 'form'}
+        from .links import _go
+        return _go(self.env, 'sale.order', so.id, _('Quotation / Order'))
 
     def action_won(self):
         self.write({'state': 'won'})
@@ -104,4 +105,4 @@ class SaleOrder(models.Model):
     def _compute_accel_tender(self):
         for so in self:
             so.accel_tender_id = so.accel_tender_id or (
-                self.env['accel.tender'].search([('name', '=', so.origin)], limit=1) if so.origin else False)
+                self.env['accel.tender'].sudo().search([('name', '=', so.origin)], limit=1) if so.origin else False)

@@ -104,10 +104,10 @@ class StockLot(models.Model):
 
     def _compute_accel_counts(self):
         for lot in self:
-            lot.accel_ticket_count = self.env['helpdesk.ticket'].search_count([('lot_id', '=', lot.id)])
-            lot.accel_task_count = self.env['project.task'].search_count([('accel_lot_id', '=', lot.id)])
-            lot.accel_flight_count = self.env['accel.flight.test'].search_count([('lot_id', '=', lot.id)])
-            lot.accel_amc_count = self.env['accel.amc.line'].search_count([('lot_id', '=', lot.id)])
+            lot.accel_ticket_count = self.env['helpdesk.ticket'].sudo().search_count([('lot_id', '=', lot.id)])
+            lot.accel_task_count = self.env['project.task'].sudo().search_count([('accel_lot_id', '=', lot.id)])
+            lot.accel_flight_count = self.env['accel.flight.test'].sudo().search_count([('lot_id', '=', lot.id)])
+            lot.accel_amc_count = self.env['accel.amc.line'].sudo().search_count([('lot_id', '=', lot.id)])
 
     def _compute_accel_warranty(self):
         for lot in self:

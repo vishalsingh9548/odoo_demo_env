@@ -763,7 +763,7 @@ class AccelDashboard(models.AbstractModel):
     # ------------------------------------------------------------------ TRACEABILITY
     @api.model
     def trace_suggest(self, term):
-        lots = self.env['stock.lot'].search([('name', 'ilike', term or '')], limit=8, order='name')
+        lots = self.env['stock.lot'].sudo().search([('name', 'ilike', term or '')], limit=8, order='name')
         return [{'id': l.id, 'name': l.name, 'product': l.product_id.display_name} for l in lots]
 
     def _t_receipt(self, lot):
@@ -810,6 +810,9 @@ class AccelDashboard(models.AbstractModel):
 
     @api.model
     def trace(self, lot_id=None, name=None):
+        # cross-department read-only view: every team may look a serial up (opening a linked record still
+        # checks that user's own rights)
+        self = self.sudo()
         Lot = self.env['stock.lot']
         lot = Lot.browse(lot_id).exists() if lot_id else Lot.search([('name', '=ilike', (name or '').strip())], limit=1)
         if not lot:

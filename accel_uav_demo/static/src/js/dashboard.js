@@ -12,7 +12,9 @@ export class AccelDashboard extends Component {
         this.action = useService("action");
         const ctx = (this.props.action && this.props.action.context) || {};
         this.key = ctx.dashboard_key || (this.props.action && this.props.action.params && this.props.action.params.dashboard_key) || "mgmt";
-        this.state = useState({ loading: true, data: null, period: "month", mine: false, error: false });
+        // R&D spend builds up slowly, so that dashboard opens on the whole year; the others open on the current month
+        const defaultPeriod = { rnd: "year" }[this.key] || "month";
+        this.state = useState({ loading: true, data: null, period: defaultPeriod, mine: false, error: false });
         this.periods = [
             ["month", "This month"],
             ["quarter", "Quarter"],
