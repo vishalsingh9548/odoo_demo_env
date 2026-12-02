@@ -197,3 +197,14 @@ Location: `/home/csl/Desktop/odoo_18/demo_modules/odoo_demo_env/accel_uav_demo`.
 - **What:** When an MO is confirmed or "Check availability" is clicked, empty reservations on serial/lot-tracked parts (reserved with no serial number) are dropped. The shortage maths for "Buy Short Components" and "Transfer from WH-1 to WH-2" now counts only stock and reservations that carry a serial. The buttons also leave a note on the MO listing parts they could not move or buy. Existing open MOs were cleaned.
 - **Why:** Odoo reserved serial parts without serials; the buttons believed it ("nothing to transfer / nothing to buy") and the error only came at "Produce".
 - **Impact:** A new MO shows "Not Available" with a red icon for any serial part without real stock; Transfer and RFQ buttons then act on it; Produce no longer fails for missing serials unless the part truly was never received.
+
+## 35. Hours estimation sheet
+- **What:** `AccelUAV Hours Estimation.xlsx` in the module folder, in the same layout as the Kanwar Sons sheet (Milestone / Modules / Description / PM / TL / Dev / QA / Total, with totals as formulas). 20 milestones that list only what was built in this module.
+- **Why:** To scope the work in the format the team already uses.
+- **Impact:** Document only; the PM / TL / Dev / QA hours are estimates and can be edited.
+- **Update:** The first two milestones now carry the headings "Discovery Sessions" and "Odoo Setup & Configuration", as in the shared format (21 milestones). Hours were cut to a leaner AI-assisted estimate with a small buffer: total 506 h (PM 37, TL 62, Dev 348, QA 59), down from 835 h.
+
+## 36. fulluserflow.md added
+- **What:** A step-by-step guide to every flow in the demo, user by user (sales / CRM / tender, R&D and ECO, purchase and approval, stores, manufacturing, QC, flight test, delivery / invoice / payment, accounting, AMC / warranty / corrective action, HR, traceability, dashboards), with logins and what to fill.
+- **Why:** One place a new person can follow the whole journey without help.
+- **Impact:** Document only.
