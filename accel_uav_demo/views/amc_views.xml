@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_accel_amc_checklist_form" model="ir.ui.view">
+        <field name="name">accel.amc.checklist.form</field>
+        <field name="model">accel.amc.checklist</field>
+        <field name="arch" type="xml">
+            <form><sheet>
+                <group><field name="name"/><field name="product_id"/></group>
+                <field name="item_ids"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="expected"/></list></field>
+            </sheet></form>
+        </field>
+    </record>
+    <record id="view_accel_amc_checklist_list" model="ir.ui.view">
+        <field name="name">accel.amc.checklist.list</field>
+        <field name="model">accel.amc.checklist</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="product_id"/></list></field>
+    </record>
+    <record id="action_accel_amc_checklist" model="ir.actions.act_window">
+        <field name="name">Pre-use / Service Checklists (Custom)</field>
+        <field name="res_model">accel.amc.checklist</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_accel_amc_contract_list" model="ir.ui.view">
+        <field name="name">accel.amc.contract.list</field>
+        <field name="model">accel.amc.contract</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="partner_id"/><field name="start_date"/><field name="end_date"/>
+                <field name="technician_id"/><field name="visit_count"/><field name="state" widget="badge"/></list>
+        </field>
+    </record>
+    <record id="view_accel_amc_contract_form" model="ir.ui.view">
+        <field name="name">accel.amc.contract.form</field>
+        <field name="model">accel.amc.contract</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start &amp; Generate Service Visits" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_generate_visits" type="object" string="Regenerate Visits" invisible="state != 'running'"/>
+                    <button name="action_print_checklist" type="object" string="Print Pre-use Checklist"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_visits" type="object" class="oe_stat_button" icon="fa-calendar-check-o">
+                            <field name="visit_count" widget="statinfo" string="Service Visits"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-info" role="alert">Customization — AMC schedule generator: each covered unit has its own trigger (1 month / 6 months / yearly) and auto-creates Field Service visits with the pre-use checklist.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="partner_id"/><field name="technician_id"/><field name="sale_order_id"/></group>
+                        <group><field name="start_date"/><field name="term_months"/><field name="end_date"/></group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="product_id"/><field name="lot_id"/><field name="trigger_months"/>
+                            <field name="checklist_id"/><field name="next_visit"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_accel_amc_contract" model="ir.actions.act_window">
+        <field name="name">AMC Contracts (Custom)</field>
+        <field name="res_model">accel.amc.contract</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_accel_amc_line_list" model="ir.ui.view">
+        <field name="name">accel.amc.line.list</field>
+        <field name="model">accel.amc.line</field>
+        <field name="arch" type="xml"><list><field name="contract_id"/><field name="partner_id"/><field name="product_id"/><field name="lot_id"/><field name="trigger_months"/><field name="next_visit"/></list></field>
+    </record>
+
+    <record id="action_accel_amc_visits" model="ir.actions.act_window">
+        <field name="name">AMC Due List (Service Visits)</field>
+        <field name="res_model">project.task</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="domain">[('accel_amc_contract_id', '!=', False)]</field>
+        <field name="context">{'default_is_fsm': True, 'search_default_open': 1}</field>
+    </record>
+</odoo>
