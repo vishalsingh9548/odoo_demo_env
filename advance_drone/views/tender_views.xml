@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_accel_tender_list" model="ir.ui.view">
+        <field name="name">accel.tender.list</field>
+        <field name="model">accel.tender</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'won'" decoration-muted="state == 'lost'">
+                <field name="name"/><field name="tender_number"/><field name="partner_id"/><field name="title"/>
+                <field name="emd_amount" sum="Total"/><field name="emd_status"/><field name="submission_date"/>
+                <field name="trial_result" widget="badge"/><field name="estimated_value" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_accel_tender_form" model="ir.ui.view">
+        <field name="name">accel.tender.form</field>
+        <field name="model">accel.tender</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit_bid" type="object" string="Submit Bid" invisible="state != 'draft'" class="btn-primary"/>
+                    <button name="action_start_trial" type="object" string="Build Trial Unit &amp; Start Trial" invisible="state != 'bid'" class="btn-primary"/>
+                    <button name="action_trial_passed" type="object" string="Trial Passed" invisible="state != 'trial' or trial_result != 'pending'"/>
+                    <button name="action_trial_failed" type="object" string="Trial Failed" invisible="state != 'trial' or trial_result != 'pending'"/>
+                    <button name="action_create_quotation" type="object" string="Create Quotation" invisible="sale_order_id or state in ('draft','lost')"/>
+                    <button name="action_won" type="object" string="Mark Won" invisible="state != 'trial' or trial_result != 'passed'" class="btn-primary"/>
+                    <button name="action_lost" type="object" string="Mark Lost" invisible="state in ('won','lost')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,bid,trial,won"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert">Customization — Tender / Bid tracker: bid → one trial unit (single MO) → trial result → order confirmation.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Tender">
+                            <field name="tender_number"/><field name="title"/><field name="partner_id"/>
+                            <field name="lead_id"/><field name="user_id"/><field name="currency_id" invisible="1"/>
+                            <field name="estimated_value"/>
+                        </group>
+                        <group string="EMD &amp; Dates">
+                            <field name="emd_amount"/><field name="emd_status"/><field name="publish_date"/>
+                            <field name="submission_date"/><field name="trial_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Trial unit (make-to-order, single piece)">
+                            <field name="product_id"/><field name="tender_qty"/><field name="mfg_warehouse_id"/>
+                            <field name="trial_production_id"/><field name="trial_lot_id"/>
+                        </group>
+                        <group string="Outcome">
+                            <field name="trial_result"/><field name="sale_order_id"/><field name="loss_reason" invisible="state != 'lost'"/>
+                        </group>
+                    </group>
+                    <field name="trial_notes" placeholder="Trial feedback from the department…"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_accel_tender_kanban" model="ir.ui.view">
+        <field name="name">accel.tender.kanban</field>
+        <field name="model">accel.tender</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false">
+                <templates>
+                    <t t-name="card">
+                        <field name="title" class="fw-bold"/>
+                        <div><field name="tender_number"/> · <field name="partner_id"/></div>
+                        <div>EMD: <field name="emd_amount"/> (<field name="emd_status"/>)</div>
+                        <div>Trial: <field name="trial_result"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_accel_tender_search" model="ir.ui.view">
+        <field name="name">accel.tender.search</field>
+        <field name="model">accel.tender</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="tender_number"/><field name="partner_id"/><field name="title"/>
+                <filter name="mine" string="My Tenders" domain="[('user_id', '=', uid)]"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('draft','bid','trial'))]"/>
+                <group expand="0" string="Group By"><filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="g_partner" string="Department" context="{'group_by': 'partner_id'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_accel_tender" model="ir.actions.act_window">
+        <field name="name">Tender / Bid Tracker (Custom)</field>
+        <field name="res_model">accel.tender</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>

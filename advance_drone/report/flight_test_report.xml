@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_flight_test" model="ir.actions.report">
+        <field name="name">Flight Test Report</field>
+        <field name="model">accel.flight.test</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">advance_drone.report_flight_test</field>
+        <field name="report_file">advance_drone.report_flight_test</field>
+        <field name="print_report_name">'Flight Test - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_accel_flight_test"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_flight_test">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Flight / Field Test Report <span t-field="o.name"/></h2>
+                        <table class="table table-sm">
+                            <tr><th>Drone</th><td><span t-field="o.product_id"/></td><th>Unit Serial</th><td><span t-field="o.lot_id"/></td></tr>
+                            <tr><th>Test type</th><td><span t-field="o.test_type"/></td><th>Date</th><td><span t-field="o.test_date"/></td></tr>
+                            <tr><th>Design revision</th><td><span t-field="o.revision"/></td><th>MO</th><td><span t-field="o.production_id"/></td></tr>
+                            <tr><th>Test site</th><td><span t-field="o.location"/></td><th>Engineer</th><td><span t-field="o.engineer_id"/></td></tr>
+                            <tr><th>Result</th><td colspan="3"><strong><span t-field="o.state"/></strong> – <span t-field="o.result_summary"/></td></tr>
+                        </table>
+                        <h4>Test parameters</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>Parameter</th><th>Unit</th><th>Target / limit</th><th>Actual</th><th>Result</th><th>Remark</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="l">
+                                    <td><span t-field="l.name"/></td><td><span t-field="l.uom"/></td>
+                                    <td><span t-field="l.target"/></td><td><span t-field="l.actual"/></td>
+                                    <td><span t-field="l.result"/></td><td><span t-field="l.remark"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-if="o.corrective_action"><h4>Corrective action</h4><p t-field="o.corrective_action"/></t>
+                        <t t-if="o.attachment_ids"><h4>Attachments</h4>
+                            <ul><li t-foreach="o.attachment_ids" t-as="a"><span t-field="a.name"/></li></ul></t>
+                        <t t-if="o.retest_of_id"><p>Retest of: <span t-field="o.retest_of_id.name"/></p></t>
+                        <div class="row mt-5"><div class="col-6">Flight Test Engineer: ____________</div><div class="col-6">QC In-charge: ____________</div></div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

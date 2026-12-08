@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_accel_trace_wizard_form" model="ir.ui.view">
+        <field name="name">accel.trace.wizard.form</field>
+        <field name="model">accel.trace.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-info" role="alert">Customization — Where-used &amp; traceability: pick a drone serial to see every serial-tracked component inside it (vendor, PO, receipt date), or pick a component serial to see which drones used it.</div>
+                <group>
+                    <field name="mode" widget="radio"/>
+                    <field name="lot_id" options="{'no_create': True}"/>
+                </group>
+                <button name="action_trace" type="object" string="Trace" class="btn-primary"/>
+                <field name="line_ids" readonly="1">
+                    <list>
+                        <field name="indent"/><field name="product_id"/><field name="lot_id"/>
+                        <field name="vendor_id" optional="show"/><field name="purchase_id" optional="show"/>
+                        <field name="receipt_date" optional="show"/><field name="picking_id" optional="hide"/>
+                        <field name="production_id"/><field name="customer_id" optional="show"/>
+                    </list>
+                </field>
+            </form>
+        </field>
+    </record>
+    <record id="action_accel_trace" model="ir.actions.act_window">
+        <field name="name">Traceability by Serial (Custom)</field>
+        <field name="res_model">accel.trace.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>
