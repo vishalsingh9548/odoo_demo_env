@@ -1,4 +1,5 @@
 from odoo import api, fields, models, tools, _
+from .group import GROUP, accel_only, in_group
 
 
 class ResPartner(models.Model):
@@ -7,33 +8,33 @@ class ResPartner(models.Model):
     accel_supplier_status = fields.Selection([
         ('new', 'New – not yet evaluated'), ('evaluation', 'Under evaluation'), ('qualified', 'Qualified'),
         ('conditional', 'Conditionally approved'), ('disqualified', 'Disqualified')],
-        string='Supplier Qualification', default='new', tracking=False, help='Is this vendor approved to supply us?')
-    accel_supplier_rating = fields.Float('Supplier Rating (0-5)', digits=(3, 1), help='Average vendor score out of 5.')
-    accel_qualification_ids = fields.One2many('accel.supplier.qualification', 'partner_id', help='Audit history of this vendor.')
+        string='Supplier Qualification', default='new', help='Is this vendor approved to supply us?', groups=GROUP, copy=False)
+    accel_supplier_rating = fields.Float('Supplier Rating (0-5)', digits=(3, 1), help='Average vendor score out of 5.', groups=GROUP, copy=False)
+    accel_qualification_ids = fields.One2many('accel.supplier.qualification', 'partner_id', help='Audit history of this vendor.', groups=GROUP)
 
 
 class AccelSupplierQualification(models.Model):
     _name = 'accel.supplier.qualification'
-    _description = 'Supplier Qualification Record (Custom)'
+    _description = 'Supplier Qualification Record'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'audit_date desc, id desc'
 
-    name = fields.Char('Reference', default='New', copy=False, readonly=True, help='Auto reference number.')
-    partner_id = fields.Many2one('res.partner', 'Vendor', required=True, tracking=True, help='Vendor being audited.')
-    audit_date = fields.Date(default=fields.Date.context_today, tracking=True, help='Date of the audit.')
-    valid_until = fields.Date(tracking=True, help='Qualification valid until this date.')
-    auditor_id = fields.Many2one('res.users', 'Evaluated By', default=lambda s: s.env.user, help='Person who did the evaluation.')
-    quality_score = fields.Float('Quality (0-5)', digits=(3, 1), help='Score for quality, 0 to 5.')
-    delivery_score = fields.Float('Delivery (0-5)', digits=(3, 1), help='Score for on-time delivery, 0 to 5.')
-    price_score = fields.Float('Price (0-5)', digits=(3, 1), help='Score for price, 0 to 5.')
-    documentation_score = fields.Float('Documentation / Compliance (0-5)', digits=(3, 1), help='Score for paperwork and compliance, 0 to 5.')
-    overall_score = fields.Float('Overall', compute='_compute_overall', store=True, digits=(3, 1), help='Average of the four scores (calculated).')
+    name = fields.Char('Reference', default='New', copy=False, readonly=True, help='Auto reference number.', groups=GROUP)
+    partner_id = fields.Many2one('res.partner', 'Vendor', required=True, tracking=True, help='Vendor being audited.', groups=GROUP)
+    audit_date = fields.Date(default=fields.Date.context_today, tracking=True, help='Date of the audit.', groups=GROUP)
+    valid_until = fields.Date(tracking=True, help='Qualification valid until this date.', groups=GROUP)
+    auditor_id = fields.Many2one('res.users', 'Evaluated By', default=lambda s: s.env.user, help='Person who did the evaluation.', groups=GROUP)
+    quality_score = fields.Float('Quality (0-5)', digits=(3, 1), help='Score for quality, 0 to 5.', groups=GROUP)
+    delivery_score = fields.Float('Delivery (0-5)', digits=(3, 1), help='Score for on-time delivery, 0 to 5.', groups=GROUP)
+    price_score = fields.Float('Price (0-5)', digits=(3, 1), help='Score for price, 0 to 5.', groups=GROUP)
+    documentation_score = fields.Float('Documentation / Compliance (0-5)', digits=(3, 1), help='Score for paperwork and compliance, 0 to 5.', groups=GROUP)
+    overall_score = fields.Float('Overall', compute='_compute_overall', store=True, digits=(3, 1), help='Average of the four scores (calculated).', groups=GROUP)
     state = fields.Selection([('evaluation', 'Under evaluation'), ('qualified', 'Qualified'),
                               ('conditional', 'Conditional'), ('disqualified', 'Disqualified')],
-                             default='evaluation', tracking=True, help='Under evaluation, Qualified or Rejected.')
-    components = fields.Char('Components supplied', help='Parts this vendor supplies.')
-    findings = fields.Text('Audit findings / conditions', help='Audit remarks or conditions.')
-    attachment_ids = fields.Many2many('ir.attachment', string='Audit report / Certificates', help='Attach files here (PDFs, photos, reports).')
+                             default='evaluation', tracking=True, help='Under evaluation, Qualified or Rejected.', groups=GROUP)
+    components = fields.Char('Components supplied', help='Parts this vendor supplies.', groups=GROUP)
+    findings = fields.Text('Audit findings / conditions', help='Audit remarks or conditions.', groups=GROUP)
+    attachment_ids = fields.Many2many('ir.attachment', string='Audit report / Certificates', help='Attach files here (PDFs, photos, reports).', groups=GROUP)
 
     @api.depends('quality_score', 'delivery_score', 'price_score', 'documentation_score')
     def _compute_overall(self):
@@ -66,8 +67,8 @@ class HrSkill(models.Model):
     _inherit = 'hr.skill'
 
     accel_required_progress = fields.Integer('Required Level (%)', default=50,
-                                             help='Minimum proficiency expected for a technician.')
-    accel_course_id = fields.Many2one('slide.channel', 'Training Course', help='eLearning course that trains this skill.')
+                                             help='Minimum proficiency expected for a technician.', groups=GROUP, copy=False)
+    accel_course_id = fields.Many2one('slide.channel', 'Training Course', help='eLearning course that trains this skill.', groups=GROUP, copy=False)
 
 
 class AccelTrainingMatrix(models.Model):
@@ -76,15 +77,15 @@ class AccelTrainingMatrix(models.Model):
     _auto = False
     _order = 'employee_id, skill_id'
 
-    employee_id = fields.Many2one('hr.employee', 'Technician', readonly=True, help='Technician.')
-    department_id = fields.Many2one('hr.department', 'Department', readonly=True, help='Department.')
-    skill_type_id = fields.Many2one('hr.skill.type', 'Skill Type', readonly=True, help='Type of skill.')
-    skill_id = fields.Many2one('hr.skill', 'Skill', readonly=True, help='Skill.')
-    level_progress = fields.Integer('Current Level (%)', readonly=True, help='Skill level now (%).')
-    required_progress = fields.Integer('Required (%)', readonly=True, help='Level required (%).')
-    gap = fields.Integer('Gap (%)', readonly=True, aggregator='avg', help='Required minus current. Positive = needs training.')
-    status = fields.Selection([('ok', 'Meets requirement'), ('gap', 'Training needed')], readonly=True, help='Meets requirement, or training needed.')
-    course_id = fields.Many2one('slide.channel', 'Recommended Course', readonly=True, help='Course recommended to close the gap.')
+    employee_id = fields.Many2one('hr.employee', 'Technician', readonly=True, help='Technician.', groups=GROUP)
+    department_id = fields.Many2one('hr.department', 'Department', readonly=True, help='Department.', groups=GROUP)
+    skill_type_id = fields.Many2one('hr.skill.type', 'Skill Type', readonly=True, help='Type of skill.', groups=GROUP)
+    skill_id = fields.Many2one('hr.skill', 'Skill', readonly=True, help='Skill.', groups=GROUP)
+    level_progress = fields.Integer('Current Level (%)', readonly=True, help='Skill level now (%).', groups=GROUP)
+    required_progress = fields.Integer('Required (%)', readonly=True, help='Level required (%).', groups=GROUP)
+    gap = fields.Integer('Gap (%)', readonly=True, aggregator='avg', help='Required minus current. Positive = needs training.', groups=GROUP)
+    status = fields.Selection([('ok', 'Meets requirement'), ('gap', 'Training needed')], readonly=True, help='Meets requirement, or training needed.', groups=GROUP)
+    course_id = fields.Many2one('slide.channel', 'Recommended Course', readonly=True, help='Course recommended to close the gap.', groups=GROUP)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -109,11 +110,11 @@ class AccelEngineeringWorkload(models.Model):
     _description = 'Engineering Workload by Project (Custom report)'
     _auto = False
 
-    date = fields.Date(readonly=True, help='Date.')
-    employee_id = fields.Many2one('hr.employee', 'Engineer', readonly=True, help='Engineer.')
-    project_id = fields.Many2one('project.project', 'Project', readonly=True, help='Project.')
-    kind = fields.Selection([('logged', 'Hours logged'), ('planned', 'Hours planned (open tasks)')], readonly=True, help='Hours already logged, or planned on open tasks.')
-    hours = fields.Float(readonly=True, help='Hours.')
+    date = fields.Date(readonly=True, help='Date.', groups=GROUP)
+    employee_id = fields.Many2one('hr.employee', 'Engineer', readonly=True, help='Engineer.', groups=GROUP)
+    project_id = fields.Many2one('project.project', 'Project', readonly=True, help='Project.', groups=GROUP)
+    kind = fields.Selection([('logged', 'Hours logged'), ('planned', 'Hours planned (open tasks)')], readonly=True, help='Hours already logged, or planned on open tasks.', groups=GROUP)
+    hours = fields.Float(readonly=True, help='Hours.', groups=GROUP)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)

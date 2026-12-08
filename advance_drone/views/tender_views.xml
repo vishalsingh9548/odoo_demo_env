@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_accel_tender_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.tender.list</field>
         <field name="model">accel.tender</field>
         <field name="arch" type="xml">
@@ -13,6 +14,7 @@
         </field>
     </record>
     <record id="view_accel_tender_form" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.tender.form</field>
         <field name="model">accel.tender</field>
         <field name="arch" type="xml">
@@ -57,6 +59,7 @@
         </field>
     </record>
     <record id="view_accel_tender_kanban" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.tender.kanban</field>
         <field name="model">accel.tender</field>
         <field name="arch" type="xml">
@@ -73,6 +76,7 @@
         </field>
     </record>
     <record id="view_accel_tender_search" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.tender.search</field>
         <field name="model">accel.tender</field>
         <field name="arch" type="xml">
@@ -86,7 +90,8 @@
         </field>
     </record>
     <record id="action_accel_tender" model="ir.actions.act_window">
-        <field name="name">Tender / Bid Tracker (Custom)</field>
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Tender / Bid Tracker</field>
         <field name="res_model">accel.tender</field>
         <field name="view_mode">kanban,list,form</field>
     </record>

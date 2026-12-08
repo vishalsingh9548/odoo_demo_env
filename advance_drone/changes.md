@@ -21,7 +21,7 @@ Nothing in Odoo's own code was touched. Everything is in this module (`advance_d
 - **Impact:** Every module in the client's wish-list exists in this Enterprise build – nothing had to be substituted.
 
 ## 4. Custom module `advance_drone` (the "20–30% customization")
-Location: `/home/csl/Desktop/odoo_18/demo_modules/odoo_demo_env/advance_drone`. Every custom menu is labelled **(Custom)** so the client can see standard vs. custom.
+Location: `/home/csl/Desktop/odoo_18/demo_modules/odoo_demo_env/advance_drone`. Custom menus no longer carry a "(Custom)" suffix (removed on request).
 | Piece | What it does | Why |
 |---|---|---|
 | Flight / Field Test Report | Test sheet with parameters table (endurance, range, payload, wind, altitude, battery), attachments, revision, retest link, PDF | Replaces Excel flight-test sheets |
@@ -211,3 +211,9 @@ Location: `/home/csl/Desktop/odoo_18/demo_modules/odoo_demo_env/advance_drone`. 
 
 ## 37. Module renamed
 Folder and technical name changed from accel_uav_demo to advance_drone (all files, database records, dashboard paths and action tags updated). Display name unchanged.
+
+## 38. One access group for the whole module (admin-only demo)
+- **What:** The 13 team groups were replaced by ONE group, **Advance Drone → Administrator** (Settings → Users, same style as the other demo modules). Menus, views, added fields/buttons/pages, report and window actions, model access rights and dashboards now belong to this group only. Every new Python method carries `@accel_only`; every overridden standard method (MO confirm / check availability, sale warehouse default, QC fail, ticket recurrence, serial-uniqueness check) first checks the group and otherwise behaves exactly like standard Odoo. Fields added to standard models (CRM lead, sale order, MO, product, ticket, task, serial, ECO, partner, skill, analytic line) are group-restricted too and are no longer copied or tracked, so other users on the shared server never hit an access error.
+- **Why:** The module goes on a shared demo server with several other demos that are also group-based; users outside this demo must not see or be changed by it.
+- **Impact:** The role-wise rules (WH-1 / WH-2 stores, own flight tests, own field visits) and the 15 demo users are no longer part of the module; the `admin` user gets the group on install. Old role steps in `fulluserflow.md` are all done as Administrator.
+- Finance menu 'R&D Spend per Product' (menu_fin_spend, under Accounting) kept: `accountant` (the Accounting app, which brings `account_accountant`) added to the module dependencies so its parent menu always exists; the same report is also under PLM. Visible to the Advance Drone administrator group only.

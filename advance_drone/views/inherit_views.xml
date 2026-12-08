@@ -7,9 +7,9 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='general_information']//field[@name='default_code']" position="after">
-                <field name="accel_category"/>
-                <field name="accel_serial_policy" widget="badge" decoration-success="accel_serial_policy == 'serial'"/>
-                <field name="accel_rnd_account_id"/>
+                <field name="accel_category" groups="advance_drone.group_advdrone_admin"/>
+                <field name="accel_serial_policy" widget="badge" decoration-success="accel_serial_policy == 'serial'" groups="advance_drone.group_advdrone_admin"/>
+                <field name="accel_rnd_account_id" groups="advance_drone.group_advdrone_admin"/>
             </xpath>
         </field>
     </record>
@@ -19,8 +19,8 @@
         <field name="inherit_id" ref="product.product_template_search_view"/>
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='services']" position="after">
-                <filter name="accel_serial" string="Serialized (high-value)" domain="[('accel_serial_policy', '=', 'serial')]"/>
-                <filter name="accel_cons" string="Non-serialized (consumable)" domain="[('accel_serial_policy', '=', 'consumable'), ('type', '=', 'consu')]"/>
+                <filter name="accel_serial" string="Serialized (high-value)" domain="[('accel_serial_policy', '=', 'serial')]" groups="advance_drone.group_advdrone_admin"/>
+                <filter name="accel_cons" string="Non-serialized (consumable)" domain="[('accel_serial_policy', '=', 'consumable'), ('type', '=', 'consu')]" groups="advance_drone.group_advdrone_admin"/>
             </xpath>
         </field>
     </record>
@@ -32,24 +32,24 @@
         <field name="inherit_id" ref="stock.view_production_lot_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="action_accel_trace" type="object" class="oe_stat_button" icon="fa-sitemap" string="Components Inside"/>
-                <button name="action_accel_trace_reverse" type="object" class="oe_stat_button" icon="fa-reply" string="Used In Drones"/>
-                <button name="action_accel_flights" type="object" class="oe_stat_button" icon="fa-plane">
+                <button name="action_accel_trace" type="object" class="oe_stat_button" icon="fa-sitemap" string="Components Inside" groups="advance_drone.group_advdrone_admin"/>
+                <button name="action_accel_trace_reverse" type="object" class="oe_stat_button" icon="fa-reply" string="Used In Drones" groups="advance_drone.group_advdrone_admin"/>
+                <button name="action_accel_flights" type="object" class="oe_stat_button" icon="fa-plane" groups="advance_drone.group_advdrone_admin">
                     <field name="accel_flight_count" widget="statinfo" string="Flight Tests"/>
                 </button>
-                <button name="action_accel_tickets" type="object" class="oe_stat_button" icon="fa-ticket">
+                <button name="action_accel_tickets" type="object" class="oe_stat_button" icon="fa-ticket" groups="advance_drone.group_advdrone_admin">
                     <field name="accel_ticket_count" widget="statinfo" string="Tickets"/>
                 </button>
-                <button name="action_accel_tasks" type="object" class="oe_stat_button" icon="fa-wrench">
+                <button name="action_accel_tasks" type="object" class="oe_stat_button" icon="fa-wrench" groups="advance_drone.group_advdrone_admin">
                     <field name="accel_task_count" widget="statinfo" string="Repairs / Visits"/>
                 </button>
-                <button name="action_accel_amc" type="object" class="oe_stat_button" icon="fa-calendar-check-o">
+                <button name="action_accel_amc" type="object" class="oe_stat_button" icon="fa-calendar-check-o" groups="advance_drone.group_advdrone_admin">
                     <field name="accel_amc_count" widget="statinfo" string="AMC"/>
                 </button>
             </xpath>
             <xpath expr="//field[@name='product_id']" position="after">
-                <field name="accel_delivery_date"/>
-                <field name="accel_warranty_end"/>
+                <field name="accel_delivery_date" groups="advance_drone.group_advdrone_admin"/>
+                <field name="accel_warranty_end" groups="advance_drone.group_advdrone_admin"/>
             </xpath>
         </field>
     </record>
@@ -61,7 +61,7 @@
         <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='extra_info']" position="before">
-                <page string="Unit &amp; Warranty (Custom)" name="accel_unit">
+                <page string="Unit &amp; Warranty" name="accel_unit" groups="advance_drone.group_advdrone_admin">
                     <group>
                         <group string="Unit under repair">
                             <field name="product_id"/>
@@ -92,7 +92,7 @@
         <field name="inherit_id" ref="project.view_task_form2"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='description_page']" position="after">
-                <page string="Unit / Repair (Custom)" name="accel_unit" invisible="not is_fsm">
+                <page string="Unit / Repair" name="accel_unit" invisible="not is_fsm" groups="advance_drone.group_advdrone_admin">
                     <group>
                         <group><field name="accel_lot_id"/><field name="accel_failed_component_id"/></group>
                         <group><field name="accel_amc_contract_id"/><field name="accel_visit_month"/></group>
@@ -110,7 +110,7 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='client_order_ref']" position="after">
-                <field name="accel_tender_id"/>
+                <field name="accel_tender_id" groups="advance_drone.group_advdrone_admin"/>
             </xpath>
         </field>
     </record>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="action_report_amc_checklist" model="ir.actions.report">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">Pre-use / AMC Checklist</field>
         <field name="model">accel.amc.contract</field>
         <field name="report_type">qweb-pdf</field>

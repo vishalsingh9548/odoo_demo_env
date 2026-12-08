@@ -1,12 +1,12 @@
 {
-    'name': 'AccelUAV Demo – Drone Manufacturing Customizations',
+    'name': 'Advance Drone Demo – Drone Manufacturing Customizations',
     'version': '18.0.1.0.0',
     'category': 'Manufacturing/Manufacturing',
     'summary': 'Tender tracker, flight-test reports, QC disposition, R&D cost, traceability, AMC, warranty-to-engineering, supplier qualification, management dashboard',
     'description': """
 Customizations built on top of standard Odoo 18 Enterprise for AccelUAV Technologies
-(drones, sub-systems and Drone-as-a-Service). Everything here is clearly labelled
-"(Custom)" in the menus so the client can see the standard vs custom split.
+(drones, sub-systems and Drone-as-a-Service). Everything here is visible only to the
+"Advance Drone / Administrator" group.
     """,
     'author': 'Cloud Science Labs (demo)',
     'license': 'OPL-1',
@@ -15,7 +15,7 @@ Customizations built on top of standard Odoo 18 Enterprise for AccelUAV Technolo
         'stock', 'stock_account', 'mrp', 'mrp_plm', 'quality_mrp', 'maintenance',
         'project', 'hr_timesheet', 'helpdesk', 'helpdesk_stock', 'helpdesk_fsm',
         'industry_fsm', 'sale_subscription', 'hr_skills', 'website_slides',
-        'hr_attendance', 'account',
+        'hr_attendance', 'account', 'accountant',
     ],
     'data': [
         'security/accel_groups.xml',

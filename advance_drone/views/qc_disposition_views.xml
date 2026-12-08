@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_accel_qc_disposition_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.qc.disposition.list</field>
         <field name="model">accel.qc.disposition</field>
         <field name="arch" type="xml">
@@ -12,6 +13,7 @@
         </field>
     </record>
     <record id="view_accel_qc_disposition_form" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.qc.disposition.form</field>
         <field name="model">accel.qc.disposition</field>
         <field name="arch" type="xml">
@@ -51,6 +53,7 @@
         </field>
     </record>
     <record id="view_accel_qc_disposition_search" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.qc.disposition.search</field>
         <field name="model">accel.qc.disposition</field>
         <field name="arch" type="xml">
@@ -65,12 +68,14 @@
         </field>
     </record>
     <record id="view_accel_qc_disposition_graph" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.qc.disposition.graph</field>
         <field name="model">accel.qc.disposition</field>
         <field name="arch" type="xml"><graph type="pie"><field name="decision"/></graph></field>
     </record>
     <record id="action_accel_qc_disposition" model="ir.actions.act_window">
-        <field name="name">Failure Disposition (Custom)</field>
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Failure Disposition</field>
         <field name="res_model">accel.qc.disposition</field>
         <field name="view_mode">list,form,graph</field>
     </record>

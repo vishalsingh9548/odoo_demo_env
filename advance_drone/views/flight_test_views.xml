@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_accel_flight_test_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.flight.test.list</field>
         <field name="model">accel.flight.test</field>
         <field name="arch" type="xml">
@@ -12,6 +13,7 @@
         </field>
     </record>
     <record id="view_accel_flight_test_form" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.flight.test.form</field>
         <field name="model">accel.flight.test</field>
         <field name="arch" type="xml">
@@ -67,6 +69,7 @@
         </field>
     </record>
     <record id="view_accel_flight_test_search" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.flight.test.search</field>
         <field name="model">accel.flight.test</field>
         <field name="arch" type="xml">
@@ -83,6 +86,7 @@
         </field>
     </record>
     <record id="view_accel_flight_test_kanban" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.flight.test.kanban</field>
         <field name="model">accel.flight.test</field>
         <field name="arch" type="xml">
@@ -99,7 +103,8 @@
         </field>
     </record>
     <record id="action_accel_flight_test" model="ir.actions.act_window">
-        <field name="name">Flight / Field Test Reports (Custom)</field>
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Flight / Field Test Reports</field>
         <field name="res_model">accel.flight.test</field>
         <field name="view_mode">kanban,list,form</field>
     </record>

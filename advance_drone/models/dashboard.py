@@ -3,6 +3,8 @@ from datetime import timedelta
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError
 
+from .group import GROUP, in_group
+
 
 def inr(value):
     value = value or 0.0
@@ -18,36 +20,35 @@ def pct(part, whole):
 
 
 class AccelDashboard(models.AbstractModel):
-    """Data engine behind every AccelUAV dashboard.
+    """Data engine behind every Advance Drone dashboard.
 
     Each dashboard is a method `_d_<key>` returning KPI tiles and blocks. Every tile, bar and row carries an
     `action` (a normal window action) so a click always opens the exact records behind the number.
     """
     _name = 'accel.dashboard'
-    _description = 'AccelUAV Dashboards (Custom)'
+    _description = 'Advance Drone Dashboards'
 
     META = {
         'mgmt': ('Management dashboard', 'Management', 'Everything at a glance – every number opens its records',
-                 ['advance_drone.group_accel_mgmt']),
+                 [GROUP]),
         'sales': ('Tender pipeline and orders', 'Sales, CRM & Tenders', 'Tenders, quotations and confirmed orders',
-                  ['advance_drone.group_accel_tender']),
+                  [GROUP]),
         'purchase': ('Best price, on time, from qualified vendors', 'Purchase & Vendors',
-                     'RFQs, approvals, price comparison and vendor performance', ['advance_drone.group_accel_supply']),
+                     'RFQs, approvals, price comparison and vendor performance', [GROUP]),
         'stores': ('Stock, transfers and reorder alerts', 'Stores & Inventory',
-                   'Shows only the warehouse you are responsible for', ['stock.group_stock_user']),
+                   'Stock, transfers and reorder alerts across warehouses', [GROUP]),
         'production': ('Shop floor and manufacturing orders', 'Production', 'MOs, work centers and labour hours',
-                       ['advance_drone.group_accel_production']),
+                       [GROUP]),
         'quality': ('Checks, failures and decisions', 'Quality', 'Failed checks, REWORK / SCRAP / REUSE decisions',
-                    ['advance_drone.group_accel_qc']),
+                    [GROUP]),
         'rnd': ('Prototype cost, design changes and test evidence', 'R&D, Engineering & Test',
-                'R&D spend per product, ECOs, flight tests, certificates', ['advance_drone.group_accel_rnd',
-                                                                           'advance_drone.group_accel_flight']),
+                'R&D spend per product, ECOs, flight tests, certificates', [GROUP]),
         'service': ('Keep every delivered unit flying', 'After-sales, AMC & Warranty',
-                    'AMC visits, tickets tied to serials and recurring failures', ['advance_drone.group_accel_service']),
+                    'AMC visits, tickets tied to serials and recurring failures', [GROUP]),
         'finance': ('Cash, GST and compliance', 'Finance', 'Receivables, payables, GST, TDS and bank',
-                    ['advance_drone.group_accel_finance']),
+                    [GROUP]),
         'hr': ('Attendance, payroll, hiring and training', 'People & HR', 'Headcount, labour hours, payroll, training gaps',
-               ['advance_drone.group_accel_hr']),
+               [GROUP]),
     }
 
     # ------------------------------------------------------------------ helpers
@@ -115,8 +116,13 @@ class AccelDashboard(models.AbstractModel):
         return value.strftime(fmt) if value else ''
 
     # ------------------------------------------------------------------ entry point
+    def _accel_check_access(self):
+        if not in_group(self.env):
+            raise AccessError(_('The Advance Drone dashboards are only for the group "Advance Drone / Administrator".'))
+
     @api.model
     def get_data(self, key, period='month', mine=False):
+        self._accel_check_access()
         if key not in self.META:
             return {'error': 'Unknown dashboard'}
         title, eyebrow, sub, _groups = self.META[key]
@@ -712,8 +718,13 @@ class AccelDashboard(models.AbstractModel):
 
     # ------------------------------------------------------------------ HR
     def _d_hr(self, c):
-        Emp, Att, Leave = self.env['hr.employee'], self.env['hr.attendance'], self.env['hr.leave']
-        Mx, App = self.env['accel.training.matrix'], self.env['hr.applicant']
+        # Time Off / Payroll / Recruitment are optional apps: when one is not installed its tiles show zero instead of failing.
+        env = self.env
+        Emp, Att = env['hr.employee'], env['hr.attendance']
+        Leave = env['hr.leave'] if 'hr.leave' in env else None
+        App = env['hr.applicant'] if 'hr.applicant' in env else None
+        Run = env['hr.payslip.run'] if 'hr.payslip.run' in env else None
+        Mx = env['accel.training.matrix']
         today_start = fields.Datetime.to_datetime(fields.Date.today())
         present_dom = [('check_in', '>=', today_start), ('check_out', '=', False)]
         adom = [('check_in', '>=', fields.Datetime.to_datetime(c['p']))] if c['p'] else []
@@ -722,14 +733,15 @@ class AccelDashboard(models.AbstractModel):
             for d, h in Att._read_group(adom, ['department_id'], ['worked_hours:sum']) if d]
         dep_rows.sort(key=lambda r: -r['value'])
         leave_dom = [('state', '=', 'confirm')]
-        run = self.env['hr.payslip.run'].search([], order='date_end desc', limit=1)
+        run = Run.search([], order='date_end desc', limit=1) if Run is not None else None
         net = sum(run.slip_ids.mapped('net_wage')) if run else 0
-        jobs = self.env['hr.job'].search([('no_of_recruitment', '>', 0)])
+        jobs = env['hr.job'].search([('no_of_recruitment', '>', 0)])
         stage_rows = [{'label': s.name, 'value': n, 'action': self._act('hr.applicant', [('stage_id', '=', s.id)], _('Applicants – %s', s.name))}
-                      for s, n in App._read_group([], ['stage_id'], ['__count'])]
+                      for s, n in (App._read_group([], ['stage_id'], ['__count']) if App is not None else [])]
         gaps = Mx.search([('status', '=', 'gap')], order='gap desc', limit=8)
         gap_all = Mx.search_count([('status', '=', 'gap')])
-        pending_leaves = Leave.search(leave_dom, limit=4)
+        pending_leaves = Leave.search(leave_dom, limit=4) if Leave is not None else []
+        leaves_n = Leave.search_count(leave_dom) if Leave is not None else 0
         alerts = [{'text': _('%(e)s – leave %(a)s to %(b)s awaiting approval', e=l.employee_id.name, a=self._dt(l.date_from), b=self._dt(l.date_to)),
                    'tone': 'warn', 'action': self._rec(l)} for l in pending_leaves]
         if gap_all:
@@ -742,11 +754,11 @@ class AccelDashboard(models.AbstractModel):
                 self._kpi(_('Headcount'), Emp.search_count([]), _('%s departments', self.env['hr.department'].search_count([])), 'n',
                           self._act('hr.employee', [], _('Employees'))),
                 self._kpi(_('Present now'), Att.search_count(present_dom), _('biometric check-ins today'), 'n', self._act('hr.attendance', present_dom, _('Present now'))),
-                self._kpi(_('Leaves to approve'), Leave.search_count(leave_dom), '', 'r' if Leave.search_count(leave_dom) else 'g',
-                          self._act('hr.leave', leave_dom, _('Leaves to approve'))),
+                self._kpi(_('Leaves to approve'), leaves_n, '', 'r' if leaves_n else 'g',
+                          self._act('hr.leave', leave_dom, _('Leaves to approve')) if Leave is not None else None),
                 self._kpi(_('Last payroll (net)'), inr(net), run.name if run else '', 'g', self._act('hr.payslip.run', [], _('Payslip batches')) if run else None),
-                self._kpi(_('Open positions'), sum(jobs.mapped('no_of_recruitment')), _('%s applicants', App.search_count([])), 'n',
-                          self._act('hr.applicant', [], _('Applicants'))),
+                self._kpi(_('Open positions'), sum(jobs.mapped('no_of_recruitment')), _('%s applicants', App.search_count([]) if App is not None else 0), 'n',
+                          self._act('hr.applicant', [], _('Applicants')) if App is not None else None),
             ],
             'rows': [
                 [self._bars(_('Labour hours per department'), _('From biometric attendance'), dep_rows, 'num', 6),
@@ -763,6 +775,7 @@ class AccelDashboard(models.AbstractModel):
     # ------------------------------------------------------------------ TRACEABILITY
     @api.model
     def trace_suggest(self, term):
+        self._accel_check_access()
         lots = self.env['stock.lot'].sudo().search([('name', 'ilike', term or '')], limit=8, order='name')
         return [{'id': l.id, 'name': l.name, 'product': l.product_id.display_name} for l in lots]
 
@@ -810,8 +823,8 @@ class AccelDashboard(models.AbstractModel):
 
     @api.model
     def trace(self, lot_id=None, name=None):
-        # cross-department read-only view: every team may look a serial up (opening a linked record still
-        # checks that user's own rights)
+        self._accel_check_access()
+        # cross-department read-only view (the group above gates it; opening a linked record still checks rights)
         self = self.sudo()
         Lot = self.env['stock.lot']
         lot = Lot.browse(lot_id).exists() if lot_id else Lot.search([('name', '=ilike', (name or '').strip())], limit=1)

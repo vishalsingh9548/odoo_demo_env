@@ -1,49 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- "Everyone sees only their own work": WH-1 / WH-2 stores in-charges see only their own warehouse transfers -->
-    <record id="rule_picking_store1" model="ir.rule">
-        <field name="name">WH-1 Stores: only WH-1 transfers</field>
-        <field name="model_id" ref="stock.model_stock_picking"/>
-        <field name="groups" eval="[(4, ref('group_accel_store1'))]"/>
-        <field name="domain_force">[('picking_type_id.warehouse_id.code', '=', 'WH1')]</field>
-    </record>
-    <record id="rule_picking_store2" model="ir.rule">
-        <field name="name">WH-2 Stores: only WH-2 transfers</field>
-        <field name="model_id" ref="stock.model_stock_picking"/>
-        <field name="groups" eval="[(4, ref('group_accel_store2'))]"/>
-        <field name="domain_force">[('picking_type_id.warehouse_id.code', '=', 'WH2')]</field>
-    </record>
-    <record id="rule_quant_store1" model="ir.rule">
-        <field name="name">WH-1 Stores: only WH-1 stock</field>
-        <field name="model_id" ref="stock.model_stock_quant"/>
-        <field name="groups" eval="[(4, ref('group_accel_store1'))]"/>
-        <field name="domain_force">[('location_id.warehouse_id.code', '=', 'WH1')]</field>
-    </record>
-    <record id="rule_quant_store2" model="ir.rule">
-        <field name="name">WH-2 Stores: only WH-2 stock</field>
-        <field name="model_id" ref="stock.model_stock_quant"/>
-        <field name="groups" eval="[(4, ref('group_accel_store2'))]"/>
-        <field name="domain_force">[('location_id.warehouse_id.code', '=', 'WH2')]</field>
-    </record>
-    <!-- Flight test engineers only edit their own reports; others read -->
-    <record id="rule_flight_own" model="ir.rule">
-        <field name="name">Flight tests: engineers edit only own reports</field>
-        <field name="model_id" ref="model_accel_flight_test"/>
-        <field name="groups" eval="[(4, ref('group_accel_flight'))]"/>
-        <field name="domain_force">[('engineer_id', '=', user.id)]</field>
-        <field name="perm_read" eval="False"/>
-    </record>
-    <!-- Technicians see only their own field tasks (AMC / repairs) -->
-    <record id="rule_task_fsm_own" model="ir.rule">
-        <field name="name">Field service: engineers see only own visits</field>
-        <field name="model_id" ref="project.model_project_task"/>
-        <field name="groups" eval="[(4, ref('group_accel_field_engineer'))]"/>
-        <field name="domain_force">['|', ('user_ids', 'in', user.id), ('user_ids', '=', False)]</field>
-    </record>
-    <!-- Multi-company -->
+    <!-- Multi-company for the tender model (our own model, so this global rule affects no other demo) -->
     <record id="rule_tender_company" model="ir.rule">
         <field name="name">Tender: multi-company</field>
         <field name="model_id" ref="model_accel_tender"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_flight_test_company" model="ir.rule">
+        <field name="name">Flight test: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_flight_test"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_certification_company" model="ir.rule">
+        <field name="name">Certification: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_certification"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_qc_disposition_company" model="ir.rule">
+        <field name="name">QC disposition: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_qc_disposition"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_amc_contract_company" model="ir.rule">
+        <field name="name">AMC contract: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_amc_contract"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_corrective_action_company" model="ir.rule">
+        <field name="name">Corrective action: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_corrective_action"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_prototype_company" model="ir.rule">
+        <field name="name">Prototype: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_prototype"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
 </odoo>

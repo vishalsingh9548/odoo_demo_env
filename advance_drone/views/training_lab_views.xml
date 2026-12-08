@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_accel_supplier_qualification_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.supplier.qualification.list</field>
         <field name="model">accel.supplier.qualification</field>
         <field name="arch" type="xml">
@@ -13,6 +14,7 @@
         </field>
     </record>
     <record id="view_accel_supplier_qualification_form" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.supplier.qualification.form</field>
         <field name="model">accel.supplier.qualification</field>
         <field name="arch" type="xml">
@@ -37,12 +39,14 @@
         </field>
     </record>
     <record id="action_accel_supplier_qualification" model="ir.actions.act_window">
-        <field name="name">Supplier Qualification (Custom)</field>
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Supplier Qualification</field>
         <field name="res_model">accel.supplier.qualification</field>
         <field name="view_mode">list,form</field>
     </record>
 
     <record id="view_accel_training_matrix_pivot" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.training.matrix.pivot</field>
         <field name="model">accel.training.matrix</field>
         <field name="arch" type="xml">
@@ -53,6 +57,7 @@
         </field>
     </record>
     <record id="view_accel_training_matrix_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.training.matrix.list</field>
         <field name="model">accel.training.matrix</field>
         <field name="arch" type="xml">
@@ -64,6 +69,7 @@
         </field>
     </record>
     <record id="view_accel_training_matrix_search" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.training.matrix.search</field>
         <field name="model">accel.training.matrix</field>
         <field name="arch" type="xml">
@@ -74,12 +80,14 @@
         </field>
     </record>
     <record id="action_accel_training_matrix" model="ir.actions.act_window">
-        <field name="name">Technician Training Matrix (Custom)</field>
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Technician Training Matrix</field>
         <field name="res_model">accel.training.matrix</field>
         <field name="view_mode">pivot,list</field>
     </record>
 
     <record id="view_accel_engineering_workload_pivot" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.engineering.workload.pivot</field>
         <field name="model">accel.engineering.workload</field>
         <field name="arch" type="xml">
@@ -90,6 +98,7 @@
         </field>
     </record>
     <record id="view_accel_engineering_workload_graph" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.engineering.workload.graph</field>
         <field name="model">accel.engineering.workload</field>
         <field name="arch" type="xml">
@@ -97,11 +106,13 @@
         </field>
     </record>
     <record id="view_accel_engineering_workload_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.engineering.workload.list</field>
         <field name="model">accel.engineering.workload</field>
         <field name="arch" type="xml"><list><field name="date"/><field name="employee_id"/><field name="project_id"/><field name="kind"/><field name="hours" sum="Hours"/></list></field>
     </record>
     <record id="view_accel_engineering_workload_search" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
         <field name="name">accel.engineering.workload.search</field>
         <field name="model">accel.engineering.workload</field>
         <field name="arch" type="xml">
@@ -111,7 +122,8 @@
         </field>
     </record>
     <record id="action_accel_engineering_workload" model="ir.actions.act_window">
-        <field name="name">Engineering Workload by Project (Custom)</field>
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Engineering Workload by Project</field>
         <field name="res_model">accel.engineering.workload</field>
         <field name="view_mode">pivot,graph,list</field>
         <field name="context">{'search_default_g_kind': 1}</field>

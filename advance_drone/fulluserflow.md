@@ -1,7 +1,12 @@
 # AccelUAV on Odoo 18 Enterprise – Full User Flow
 
 One drone journey, from the first enquiry to after-sales, with every step done by the right person.
-Everything below exists in the `accel_demo` database. Menus marked **(Custom)** were built in the module `advance_drone`; everything else is standard Odoo Enterprise (configured).
+Everything below exists in the `accel_demo` database. Custom menus were built in the module `advance_drone`; everything else is standard Odoo Enterprise (configured).
+
+> **Note – single administrator group.** The module now has ONE access group (Settings → Users → Advance Drone → Administrator).
+> The 15 role users shown below (and their per-role landing pages / "only WH-1" style rules) were the earlier multi-user demo.
+> In the admin-only demo, every step marked for a named user is done by the `admin` user, who sees all dashboards and all steps.
+> The order of the steps and the fields to fill are unchanged.
 
 ---
 
@@ -66,7 +71,7 @@ Every dashboard tile, bar, table row and alert opens the real records behind it.
 
 ### 1.2 Create the tender
 1. On the lead click **Create Tender**. The tender opens with customer, title and value filled in. The lead now shows a **Tender** smart button.
-2. Fill the tender form (**Tender / Bid Tracker (Custom)**, also under Sales):
+2. Fill the tender form (**Tender / Bid Tracker**, also under Sales):
 
 | Field | What to enter |
 |---|---|
@@ -100,8 +105,8 @@ The sales order has a **Tender** smart button back to the tender. New orders and
 ### 2.1 Look at R&D spend and prototypes
 1. Meera opens **AccelUAV Dashboards → R&D, Engineering & Test** (opens on **Year**).
 2. Click a bar in **R&D spend per product**. A pivot opens (product by cost type). Switch to the list to see each cost line: date, cost type, description, engineer, project, hours, spend.
-3. Open **PLM → Prototype Costing (Custom)** for budget, purchase / timesheet / test cost, budget left and BOM cost per unit.
-4. Other R&D views in the **PLM** app: **R&D Spend per Product (Custom)**, **Certification & Test Records (Custom)**, **Flight / Field Tests (Custom)**, **Corrective Actions (Custom)**. Engineering Workload is under **Project**.
+3. Open **PLM → Prototype Costing** for budget, purchase / timesheet / test cost, budget left and BOM cost per unit.
+4. Other R&D views in the **PLM** app: **R&D Spend per Product**, **Certification & Test Records**, **Flight / Field Tests**, **Corrective Actions**. Engineering Workload is under **Project**.
 
 ### 2.2 Raise an engineering change (ECO)
 PLM is its own app: use the app grid and click **PLM**.
@@ -124,7 +129,7 @@ An ECO does not change manufacturing orders that already exist; the new revision
 1. Suresh opens the trial MO (**Manufacturing → Operations → Manufacturing Orders**, or the **Trial Unit MO** smart button on the tender) and clicks **Confirm**. The component list appears; parts without stock show red and the component status says **Not Available**.
 2. Click **Transfer from WH-1 to WH-2** first. It moves serial parts that already exist in WH-1 and leaves a note for anything not available there. (The MO shows a **WH Transfers** smart button.)
 3. Click **Buy Short Components (RFQ)**. One RFQ per vendor is created for what is still short, with the receipt going to the warehouse that builds the MO (WH-2). Parts with no vendor are listed in a note on the MO. (The MO shows a **Purchase Orders** smart button.)
-4. Open **Purchase → Vendor Price Comparison (Custom)** to show, per component, each vendor's price converted to INR, lead time, MOQ, last PO price, rating, and the **best price** and **fastest** flags.
+4. Open **Purchase → Vendor Price Comparison** to show, per component, each vendor's price converted to INR, lead time, MOQ, last PO price, rating, and the **best price** and **fastest** flags.
 5. Open each RFQ and click **Confirm Order**.
 
 ### 3.2 Approval
@@ -132,7 +137,7 @@ An ECO does not change manufacturing orders that already exist; the new revision
 2. Rajesh opens **Purchase → Orders**, opens the PO and clicks **Approve Order**.
 
 ### 3.3 Supplier qualification
-- **Purchase → Supplier Qualification (Custom)** (also under Employees): audit date, validity, scores for quality, delivery, price and documentation, overall score, status.
+- **Purchase → Supplier Qualification** (also under Employees): audit date, validity, scores for quality, delivery, price and documentation, overall score, status.
 
 ---
 
@@ -174,7 +179,7 @@ The MO has smart buttons for **Tender**, **Purchase Orders**, **WH Transfers**, 
 2. Click **Pass** on each check (motor spin & vibration, GNSS & compass, payload / gimbal stability, failsafe & return-to-home, pre-handover visual & labelling).
 
 ### 6.2 A failed check (failure disposition)
-1. Click **Fail** on a check. A record is created in **Quality → Failure Disposition (Custom)** with product, serial, quantity and what failed.
+1. Click **Fail** on a check. A record is created in **Quality → Failure Disposition** with product, serial, quantity and what failed.
 2. Open it and choose the decision with a reason: **REWORK**, **SCRAP** or **REUSE** (return to stock).
 3. Confirm the decision:
    - **Rework** creates a rework manufacturing order for the same serial; after it is done, the re-check result is recorded.
@@ -191,7 +196,7 @@ The **Quality** dashboard shows checks, failure rate, decisions awaiting action 
 **Login:** `karan.malhotra@accel-demo.com`
 
 ### 7.1 Flight test
-1. Open the finished MO and click **Create Flight Test** (or **Flight / Field Tests (Custom) → New**). The drone and serial are filled in.
+1. Open the finished MO and click **Create Flight Test** (or **Flight / Field Tests → New**). The drone and serial are filled in.
 2. Fill **Test Site** and **Design Revision** (for example `Rev 2`).
 3. In **Test Parameters** fill **Target / Limit** and **Actual** for each row: Endurance, Range (link), Payload carried, Wind speed (limit), Altitude reached, Battery used (limit). The **Result** turns Pass or Fail by itself (≥ rows pass when actual ≥ target; ≤ rows pass when actual ≤ limit).
 4. Add observations in **Corrective Action / Notes** and attach logs or photos in **Attachments**.
@@ -202,7 +207,7 @@ The **Quality** dashboard shows checks, failure rate, decisions awaiting action 
 - Click **Mark Failed**, then **Create Retest** (a linked repeat test) and/or **Raise Corrective Action** (see section 10).
 
 ### 7.3 Certification
-- **Certification & Test Records (Custom)** in PLM: type (EMI/EMC, environmental, battery, airworthiness, customer trial), product revision, lab, issue and validity dates, state, retest status, linked flight test, attachments. A failed record has a retest record linked to it.
+- **Certification & Test Records** in PLM: type (EMI/EMC, environmental, battery, airworthiness, customer trial), product revision, lab, issue and validity dates, state, retest status, linked flight test, attachments. A failed record has a retest record linked to it.
 
 ---
 
@@ -247,16 +252,16 @@ India e-invoice and e-way bill apps are installed; submitting to the GST portal 
 4. Click **Service Visits** to see them. Open a visit and use **Print Pre-use Checklist** for the PDF.
 
 ### 10.2 Visits (Imran)
-- **Field Service → AMC Due List (Custom):** open a visit, add repair notes in **Unit / Repair (Custom)**, and mark the task done.
+- **Field Service → AMC Due List:** open a visit, add repair notes in **Unit / Repair**, and mark the task done.
 
 ### 10.3 Customer complaint (Mohan)
 1. **Helpdesk → Tickets → New.** Subject (for example `Seeker module losing lock`), customer.
-2. Open the **Unit & Warranty (Custom)** tab: **Product**, **Unit serial**, **Failed component**. The warranty end date comes from the serial.
+2. Open the **Unit & Warranty** tab: **Product**, **Unit serial**, **Failed component**. The warranty end date comes from the serial.
 3. Create a second ticket for the same failed component. The ticket shows **Recurring Failure** and a corrective action is created.
 4. Or click **Raise Corrective Action to R&D** on a ticket. The ticket gets a **Corrective Action (R&D)** smart button.
 
 ### 10.4 Corrective action and ECO (Meera)
-1. Open **Corrective Actions to R&D (Custom)** (in PLM, Helpdesk or Field Service) and open the action. It lists the linked tickets.
+1. Open **Corrective Actions to R&D** (in PLM, Helpdesk or Field Service) and open the action. It lists the linked tickets.
 2. Fill the **Root cause**, then click **Raise ECO**. The ECO opens on the affected product's BOM; it has a **Corrective Action** smart button back.
 3. Approve and apply the ECO as in section 2.2.
 
@@ -272,7 +277,7 @@ The **After-sales** dashboard shows tickets, recurring failures, AMC visits due 
 2. **Recruitment:** open a job and move an applicant through the pipeline stages.
 3. **Attendance** and **Time Off:** show attendance records and a leave request with its approval.
 4. **Payroll → Payslips:** create a payslip for an employee and click **Compute Sheet**.
-5. **Employees:** open **Technician Training Matrix (Custom)** (current skill level against required level, gap and the recommended course) and the eLearning courses.
+5. **Employees:** open **Technician Training Matrix** (current skill level against required level, gap and the recommended course) and the eLearning courses.
 
 ---
 
@@ -316,7 +321,7 @@ The app **AccelUAV Dashboards** holds 10 team dashboards plus Traceability. Each
 - **Serial numbers:** high-value parts and finished drones are serial-tracked. Type serials when receiving parts and when naming the drone. A serial must be new.
 - **Trial unit:** a tender trial is a single piece. Keep the trial MO at quantity 1; build the rest of the order in a later MO.
 - **Buttons chain the flow:** Create Tender, Build Trial Unit, Buy Short Components, Transfer from WH-1 to WH-2, Create Flight Test, Create AMC Contract, Raise Corrective Action and Raise ECO each create the next record and leave a smart button on both sides. If the user may not open the next record, they stay on the current form.
-- **Menus with "(Custom)":** everything built in this module is labelled that way.
+- **Custom menus:** everything built in this module is visible only to the Advance Drone administrator group.
 - **Field help:** hover over any custom field label (or its small question mark) for a plain-language explanation.
 - **Not part of this demo:** submitting e-invoice / e-way bill to the GST portal, biometric attendance devices, and a link to design software.
 - **Records of changes:** every change made to the module is logged in `changes.md`.

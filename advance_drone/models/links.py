@@ -2,6 +2,7 @@
 """Flow chaining: every form gets a button that creates/opens the NEXT step, and the earlier form shows a smart
 button to what it created (CRM -> Tender -> Trial MO -> RFQ/Flight test -> Order -> AMC -> Ticket -> Corrective action -> ECO)."""
 from odoo import _, api, fields, models, Command
+from .group import GROUP, accel_only, in_group
 from odoo.exceptions import AccessError, UserError
 
 
@@ -30,14 +31,15 @@ def _lst(name, model, domain, ctx=None):
 class CrmLead(models.Model):
     _inherit = 'crm.lead'
 
-    accel_tender_ids = fields.One2many('accel.tender', 'lead_id', 'Tenders', help='Tenders created from this lead.')
-    accel_tender_count = fields.Integer(compute='_compute_accel_tender_count', help='Number of tenders.')
+    accel_tender_ids = fields.One2many('accel.tender', 'lead_id', 'Tenders', help='Tenders created from this lead.', groups=GROUP)
+    accel_tender_count = fields.Integer(compute='_compute_accel_tender_count', help='Number of tenders.', groups=GROUP)
 
     @api.depends('accel_tender_ids')
     def _compute_accel_tender_count(self):
         for rec in self:
             rec.accel_tender_count = len(rec.sudo().accel_tender_ids)
 
+    @accel_only
     def action_accel_create_tender(self):
         self.ensure_one()
         if self.accel_tender_ids:
@@ -51,6 +53,7 @@ class CrmLead(models.Model):
         })
         return _go(self.env, 'accel.tender', tender.id, _('Tender'))
 
+    @accel_only
     def action_accel_open_tenders(self):
         self.ensure_one()
         if len(self.accel_tender_ids) == 1:
@@ -61,21 +64,26 @@ class CrmLead(models.Model):
 class AccelTender(models.Model):
     _inherit = 'accel.tender'
 
+    @accel_only
     def action_start_trial(self):
         super().action_start_trial()
         if len(self) == 1 and self.trial_production_id:
             return _go(self.env, 'mrp.production', self.trial_production_id.id, _('Trial Unit MO'), extra=('quality.check',))
         return True
 
+    @accel_only
     def action_open_lead(self):
         return _form('crm.lead', self.lead_id.id, _('CRM Lead'))
 
+    @accel_only
     def action_open_trial_mo(self):
         return _form('mrp.production', self.trial_production_id.id, _('Trial Unit MO'))
 
+    @accel_only
     def action_open_order(self):
         return _form('sale.order', self.sale_order_id.id, _('Quotation / Order'))
 
+    @accel_only
     def action_open_flights(self):
         return _lst(_('Flight Tests'), 'accel.flight.test', [('production_id', '=', self.trial_production_id.id)])
 
@@ -83,7 +91,7 @@ class AccelTender(models.Model):
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
-    accel_amc_count = fields.Integer(compute='_compute_accel_amc_count', help='AMC contracts covering this serial.')
+    accel_amc_count = fields.Integer(compute='_compute_accel_amc_count', help='AMC contracts covering this serial.', groups=GROUP)
 
     def _compute_accel_amc_count(self):
 
@@ -96,6 +104,8 @@ class SaleOrder(models.Model):
         """Finished drones live in the assembly / dispatch warehouse (WH2), so every new order ships from there
         (or from the warehouse chosen on its tender). Parameter advance_drone.dispatch_warehouse_code can change it."""
         super()._compute_warehouse_id()
+        if not in_group(self.env):
+            return          # other users / other demos on the server keep Odoo's own default
         code = self.env['ir.config_parameter'].sudo().get_param('advance_drone.dispatch_warehouse_code', 'WH2')
         for order in self:
             if order.state not in ('draft', 'sent') and order.ids:
@@ -105,9 +115,11 @@ class SaleOrder(models.Model):
             if wh:
                 order.warehouse_id = wh
 
+    @accel_only
     def action_accel_open_tender(self):
         return _form('accel.tender', self.accel_tender_id.id, _('Tender'))
 
+    @accel_only
     def action_accel_create_amc(self):
         self.ensure_one()
         existing = self.env['accel.amc.contract'].search([('sale_order_id', '=', self.id)])
@@ -120,6 +132,7 @@ class SaleOrder(models.Model):
             'partner_id': self.partner_id.id, 'sale_order_id': self.id, 'line_ids': lines})
         return _go(self.env, 'accel.amc.contract', amc.id, _('AMC Contract'))
 
+    @accel_only
     def action_accel_open_amc(self):
         recs = self.env['accel.amc.contract'].search([('sale_order_id', '=', self.id)])
         if len(recs) == 1:
@@ -130,10 +143,10 @@ class SaleOrder(models.Model):
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
 
-    accel_flight_count = fields.Integer(compute='_compute_accel_counts', help='Flight tests for this serial.')
-    accel_po_count = fields.Integer(compute='_compute_accel_counts', help='RFQs / purchase orders raised from this order.')
-    accel_transfer_count = fields.Integer(compute='_compute_accel_counts', help='Internal stock transfers raised for this order.')
-    accel_tender_id = fields.Many2one('accel.tender', compute='_compute_accel_counts', help='The tender this order came from.')
+    accel_flight_count = fields.Integer(compute='_compute_accel_counts', help='Flight tests for this serial.', groups=GROUP)
+    accel_po_count = fields.Integer(compute='_compute_accel_counts', help='RFQs / purchase orders raised from this order.', groups=GROUP)
+    accel_transfer_count = fields.Integer(compute='_compute_accel_counts', help='Internal stock transfers raised for this order.', groups=GROUP)
+    accel_tender_id = fields.Many2one('accel.tender', compute='_compute_accel_counts', help='The tender this order came from.', groups=GROUP)
 
     def _compute_accel_counts(self):
         for mo in self:
@@ -144,6 +157,7 @@ class MrpProduction(models.Model):
             mo.accel_tender_id = self.env['accel.tender'].sudo().search(
                 ['|', ('trial_production_id', '=', mo.id), ('name', '=', mo.origin or '-')], limit=1)
 
+    @accel_only
     def action_accel_create_flight_test(self):
         self.ensure_one()
         ft = self.env['accel.flight.test'].search([('production_id', '=', self.id)], limit=1)
@@ -153,9 +167,11 @@ class MrpProduction(models.Model):
                 'lot_id': self.lot_producing_id.id or False})
         return _go(self.env, 'accel.flight.test', ft.id, _('Flight Test'))
 
+    @accel_only
     def action_accel_open_flights(self):
         return _lst(_('Flight Tests'), 'accel.flight.test', [('production_id', '=', self.id)])
 
+    @accel_only
     def action_accel_open_tender(self):
         return _form('accel.tender', self.accel_tender_id.id, _('Tender'))
 
@@ -191,14 +207,17 @@ class MrpProduction(models.Model):
 
     def action_confirm(self):
         res = super().action_confirm()
-        self._accel_drop_serialless()
+        if in_group(self.env):
+            self._accel_drop_serialless()
         return res
 
     def action_assign(self):
         res = super().action_assign()
-        self._accel_drop_serialless()
+        if in_group(self.env):
+            self._accel_drop_serialless()
         return res
 
+    @accel_only
     def action_accel_create_rfq(self):
         """Buy the short components: one RFQ per vendor (first vendor on each product), linked back by origin."""
         self.ensure_one()
@@ -227,6 +246,7 @@ class MrpProduction(models.Model):
         return (_go(self.env, 'purchase.order', pos.id, _('RFQ')) if len(pos) == 1 else
                 _go(self.env, 'purchase.order', pos[:1].id, _('RFQ')) and _lst(_('RFQs'), 'purchase.order', [('id', 'in', pos.ids)]))
 
+    @accel_only
     def action_accel_create_transfer(self):
         """Move short components from the other warehouse's stock (e.g. WH-1) to this MO's source location (WH-2)."""
         self.ensure_one()
@@ -270,13 +290,16 @@ class MrpProduction(models.Model):
             self.message_post(body=_('Still not available in %(wh)s, buy or stock these: %(p)s', wh=src_wh.name, p=', '.join(missing)))
         return _go(self.env, 'stock.picking', pick.id, _('Internal Transfer'))
 
+    @accel_only
     def action_accel_open_transfers(self):
         return _lst(_('Internal Transfers'), 'stock.picking',
                     [('origin', '=', self.name), ('picking_type_code', '=', 'internal')])
 
+    @accel_only
     def action_accel_open_pos(self):
         return _lst(_('Purchase Orders'), 'purchase.order', [('origin', '=', self.name)])
 
+    @accel_only
     def action_accel_open_disposition(self):
         return _form('accel.qc.disposition', self.accel_disposition_id.id, _('QC Disposition'))
 
@@ -284,15 +307,17 @@ class MrpProduction(models.Model):
 class AccelFlightTest(models.Model):
     _inherit = 'accel.flight.test'
 
-    accel_ca_count = fields.Integer(compute='_compute_accel_ca_count', help='Number of corrective actions.')
+    accel_ca_count = fields.Integer(compute='_compute_accel_ca_count', help='Number of corrective actions.', groups=GROUP)
 
     def _compute_accel_ca_count(self):
         for rec in self:
             rec.accel_ca_count = self.env['accel.corrective.action'].sudo().search_count([('flight_test_id', '=', rec.id)])
 
+    @accel_only
     def action_accel_open_mo(self):
         return _form('mrp.production', self.production_id.id, _('Manufacturing Order'))
 
+    @accel_only
     def action_accel_open_cas(self):
         cas = self.env['accel.corrective.action'].search([('flight_test_id', '=', self.id)])
         if len(cas) == 1:
@@ -303,15 +328,18 @@ class AccelFlightTest(models.Model):
 class AccelCorrectiveAction(models.Model):
     _inherit = 'accel.corrective.action'
 
+    @accel_only
     def action_raise_eco(self):
         super().action_raise_eco()
         if len(self) == 1 and self.eco_id:
             return _go(self.env, 'mrp.eco', self.eco_id.id, _('Engineering Change Order'))
         return True
 
+    @accel_only
     def action_open_eco(self):
         return _form('mrp.eco', self.eco_id.id, _('Engineering Change Order'))
 
+    @accel_only
     def action_open_flight(self):
         return _form('accel.flight.test', self.flight_test_id.id, _('Flight Test'))
 
@@ -319,12 +347,13 @@ class AccelCorrectiveAction(models.Model):
 class MrpEco(models.Model):
     _inherit = 'mrp.eco'
 
-    accel_ca_count = fields.Integer(compute='_compute_accel_ca_count', help='Number of corrective actions.')
+    accel_ca_count = fields.Integer(compute='_compute_accel_ca_count', help='Number of corrective actions.', groups=GROUP)
 
     def _compute_accel_ca_count(self):
         for rec in self:
             rec.accel_ca_count = self.env['accel.corrective.action'].sudo().search_count([('eco_id', '=', rec.id)])
 
+    @accel_only
     def action_accel_open_ca(self):
         cas = self.env['accel.corrective.action'].search([('eco_id', '=', self.id)])
         if len(cas) == 1:
@@ -335,6 +364,7 @@ class MrpEco(models.Model):
 class HelpdeskTicket(models.Model):
     _inherit = 'helpdesk.ticket'
 
+    @accel_only
     def action_accel_raise_ca(self):
         self.ensure_one()
         if not self.accel_ca_id:
@@ -350,5 +380,6 @@ class HelpdeskTicket(models.Model):
 class AmcContract(models.Model):
     _inherit = 'accel.amc.contract'
 
+    @accel_only
     def action_open_sale_order(self):
         return _form('sale.order', self.sale_order_id.id, _('Sales Order'))
