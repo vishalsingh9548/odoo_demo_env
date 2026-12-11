@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_accel_vendor_price_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.vendor.price.list</field>
+        <field name="model">accel.vendor.price</field>
+        <field name="arch" type="xml">
+            <list decoration-success="is_best" decoration-bf="is_best" default_order="product_tmpl_id, price_inr">
+                <field name="product_tmpl_id"/><field name="partner_id"/><field name="price"/><field name="currency_id"/>
+                <field name="price_inr"/><field name="last_po_price"/><field name="min_qty"/><field name="delay"/>
+                <field name="rating"/><field name="qualification" widget="badge"/>
+                <field name="is_best" widget="boolean"/><field name="is_fastest" widget="boolean"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_accel_vendor_price_pivot" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.vendor.price.pivot</field>
+        <field name="model">accel.vendor.price</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="product_tmpl_id" type="row"/><field name="partner_id" type="col"/>
+                <field name="price_inr" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_accel_vendor_price_search" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.vendor.price.search</field>
+        <field name="model">accel.vendor.price</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_tmpl_id"/><field name="partner_id"/>
+                <filter name="best" string="Best price only" domain="[('is_best', '=', True)]"/>
+                <filter name="fast" string="Shortest lead time" domain="[('is_fastest', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_prod" string="Component" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="g_vendor" string="Vendor" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_accel_vendor_price" model="ir.actions.act_window">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Vendor Price Comparison</field>
+        <field name="res_model">accel.vendor.price</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_g_prod': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_accel_qc_disposition_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.qc.disposition.list</field>
+        <field name="model">accel.qc.disposition</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'draft'">
+                <field name="name"/><field name="create_date"/><field name="product_id"/><field name="lot_id"/>
+                <field name="failure_note"/><field name="decision" widget="badge"/><field name="decided_by"/>
+                <field name="recheck_state"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_accel_qc_disposition_form" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.qc.disposition.form</field>
+        <field name="model">accel.qc.disposition</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm_decision" type="object" string="Confirm Decision &amp; Execute"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_recheck_passed" type="object" string="Re-check Passed"
+                            invisible="recheck_state != 'pending'" class="btn-primary"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert">Customization — QC failure disposition (Rework / Scrap / Reuse) by the QC in-charge team. Every decision is logged below.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="What failed">
+                            <field name="check_id" readonly="state != 'draft'"/><field name="product_id" readonly="state != 'draft'"/>
+                            <field name="lot_id" readonly="state != 'draft'"/><field name="production_id"/>
+                            <field name="qty"/><field name="failure_note"/>
+                        </group>
+                        <group string="Decision (QC In-charge team)">
+                            <field name="decision" readonly="state != 'draft'" widget="radio"/>
+                            <field name="decision_reason" readonly="state != 'draft'"/>
+                            <field name="decided_by"/><field name="decision_date"/>
+                            <field name="recheck_state"/>
+                        </group>
+                    </group>
+                    <group string="Auto-created follow-up" invisible="state == 'draft'">
+                        <field name="rework_mo_id" invisible="not rework_mo_id"/>
+                        <field name="scrap_id" invisible="not scrap_id"/>
+                        <field name="reuse_picking_id" invisible="not reuse_picking_id"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_accel_qc_disposition_search" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.qc.disposition.search</field>
+        <field name="model">accel.qc.disposition</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="product_id"/><field name="lot_id"/>
+                <filter name="pending" string="Awaiting Decision" domain="[('state', '=', 'draft')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_dec" string="Decision" context="{'group_by': 'decision'}"/>
+                    <filter name="g_prod" string="Product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_accel_qc_disposition_graph" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.qc.disposition.graph</field>
+        <field name="model">accel.qc.disposition</field>
+        <field name="arch" type="xml"><graph type="pie"><field name="decision"/></graph></field>
+    </record>
+    <record id="action_accel_qc_disposition" model="ir.actions.act_window">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Failure Disposition</field>
+        <field name="res_model">accel.qc.disposition</field>
+        <field name="view_mode">list,form,graph</field>
+    </record>
+</odoo>
