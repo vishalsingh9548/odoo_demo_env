@@ -22,8 +22,9 @@ class SaleOrder(models.Model):
     @api.depends('milestone_ids.percentage', 'milestone_ids.state', 'milestone_ids.amount')
     def _compute_milestone_totals(self):
         for order in self:
-            order.milestone_total_percent = sum(order.milestone_ids.mapped('percentage'))
-            order.milestone_billed_amount = sum(order.milestone_ids.filtered(lambda m: m.state == 'invoiced').mapped('amount'))
+            stages = order.sudo().milestone_ids
+            order.milestone_total_percent = sum(stages.mapped('percentage'))
+            order.milestone_billed_amount = sum(stages.filtered(lambda m: m.state == 'invoiced').mapped('amount'))
 
     # Copies the stages of the chosen plan onto the order
     def action_load_milestones(self):

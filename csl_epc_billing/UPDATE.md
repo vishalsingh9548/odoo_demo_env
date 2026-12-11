@@ -45,3 +45,8 @@ Verified: advance invoice on confirm (draft, correct 30%), installation / commis
 
 ## Change (2026-11-20) — Screens restricted to Solar EPC Administrator
 - This module's menus, fields, buttons and tabs now use `csl_epc_core.group_epc_admin` (only Administrator sees them). Upgrade the module to apply.
+
+## Fix (2026-12-10) — "Access Error: Solar Order Payment Milestone" when validating a delivery
+- **Cause:** after a delivery is done, `stock_picking.py` read the order's payment stages without `sudo()`. Warehouse users are not in *Solar EPC / Field User* or *Project Manager*, which are the only groups with access to `epc.order.milestone`, so Validate failed with an Access Error.
+- **Fix:** the stage lookup now uses `sudo()` (`models/stock_picking.py`), as the other triggers already did. The order's stage totals (`sale_order.py`) also read with `sudo()` so non-EPC users opening a sale order do not hit the same error.
+- **Impact:** no access rule changed; users still cannot open the stages screen. Needs a module upgrade (`-u csl_epc_billing`) and restart; not installed by me.

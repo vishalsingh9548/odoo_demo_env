@@ -9,7 +9,7 @@ class StockPicking(models.Model):
     def _action_done(self):
         result = super()._action_done()
         orders = self.filtered(lambda p: p.picking_type_code == 'outgoing' and p.sale_id).mapped('sale_id')
-        for order in orders.filtered('milestone_ids'):
+        for order in orders.filtered(lambda o: o.sudo().milestone_ids):
             order.invalidate_recordset(['delivery_status'])
             if order.delivery_status == 'full':
                 order._epc_trigger_milestones('material_delivered')
