@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_accel_dash_mgmt" model="ir.actions.client">
+        <field name="name">Management Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'mgmt'}</field>
+    </record>
+    <record id="action_accel_dash_sales" model="ir.actions.client">
+        <field name="name">Sales &amp; Tenders Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'sales'}</field>
+    </record>
+    <record id="action_accel_dash_purchase" model="ir.actions.client">
+        <field name="name">Purchase &amp; Vendors Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'purchase'}</field>
+    </record>
+    <record id="action_accel_dash_stores" model="ir.actions.client">
+        <field name="name">Stores &amp; Inventory Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'stores'}</field>
+    </record>
+    <record id="action_accel_dash_production" model="ir.actions.client">
+        <field name="name">Production Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'production'}</field>
+    </record>
+    <record id="action_accel_dash_quality" model="ir.actions.client">
+        <field name="name">Quality Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'quality'}</field>
+    </record>
+    <record id="action_accel_dash_rnd" model="ir.actions.client">
+        <field name="name">R&amp;D, Engineering &amp; Test Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'rnd'}</field>
+    </record>
+    <record id="action_accel_dash_service" model="ir.actions.client">
+        <field name="name">After-sales, AMC &amp; Warranty Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'service'}</field>
+    </record>
+    <record id="action_accel_dash_finance" model="ir.actions.client">
+        <field name="name">Finance Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'finance'}</field>
+    </record>
+    <record id="action_accel_dash_hr" model="ir.actions.client">
+        <field name="name">People &amp; HR Dashboard</field>
+        <field name="tag">advance_drone.dashboard</field>
+        <field name="context">{'dashboard_key': 'hr'}</field>
+    </record>
+    <record id="action_accel_trace_dash" model="ir.actions.client">
+        <field name="name">Traceability by Serial</field>
+        <field name="tag">advance_drone.trace</field>
+    </record>
+</odoo>

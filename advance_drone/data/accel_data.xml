@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_flight_test" model="ir.sequence">
+        <field name="name">Flight Test Report</field><field name="code">accel.flight.test</field>
+        <field name="prefix">FTR/%(year)s/</field><field name="padding">4</field>
+    </record>
+    <record id="seq_qc_disposition" model="ir.sequence">
+        <field name="name">QC Disposition</field><field name="code">accel.qc.disposition</field>
+        <field name="prefix">QCD/</field><field name="padding">4</field>
+    </record>
+    <record id="seq_tender" model="ir.sequence">
+        <field name="name">Tender</field><field name="code">accel.tender</field>
+        <field name="prefix">TND/%(year)s/</field><field name="padding">4</field>
+    </record>
+    <record id="seq_certification" model="ir.sequence">
+        <field name="name">Certification</field><field name="code">accel.certification</field>
+        <field name="prefix">CERT/</field><field name="padding">4</field>
+    </record>
+    <record id="seq_amc" model="ir.sequence">
+        <field name="name">AMC Contract</field><field name="code">accel.amc.contract</field>
+        <field name="prefix">AMC/%(year)s/</field><field name="padding">4</field>
+    </record>
+    <record id="seq_corrective_action" model="ir.sequence">
+        <field name="name">Corrective Action</field><field name="code">accel.corrective.action</field>
+        <field name="prefix">CAPA/</field><field name="padding">4</field>
+    </record>
+    <record id="seq_supplier_qual" model="ir.sequence">
+        <field name="name">Supplier Qualification</field><field name="code">accel.supplier.qualification</field>
+        <field name="prefix">SQ/</field><field name="padding">4</field>
+    </record>
+
+    <!-- Pre-use / service checklists given to the customer -->
+    <record id="checklist_survey" model="accel.amc.checklist">
+        <field name="name">ACE-V Hybrid VTOL – Pre-use / Service Checklist</field>
+    </record>
+    <record id="checklist_isr" model="accel.amc.checklist">
+        <field name="name">Vinashak-S Interceptor – Pre-use / Service Checklist</field>
+    </record>
+    <record id="checklist_gimbal" model="accel.amc.checklist">
+        <field name="name">Gimbal Camera Module – Service Checklist</field>
+    </record>
+</odoo>

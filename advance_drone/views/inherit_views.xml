@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Product: serial policy + R&D account -->
+    <record id="product_template_form_accel" model="ir.ui.view">
+        <field name="name">product.template.form.accel</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information']//field[@name='default_code']" position="after">
+                <field name="accel_category" groups="advance_drone.group_advdrone_admin"/>
+                <field name="accel_serial_policy" widget="badge" decoration-success="accel_serial_policy == 'serial'" groups="advance_drone.group_advdrone_admin"/>
+                <field name="accel_rnd_account_id" groups="advance_drone.group_advdrone_admin"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="product_template_search_accel" model="ir.ui.view">
+        <field name="name">product.template.search.accel</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='services']" position="after">
+                <filter name="accel_serial" string="Serialized (high-value)" domain="[('accel_serial_policy', '=', 'serial')]" groups="advance_drone.group_advdrone_admin"/>
+                <filter name="accel_cons" string="Non-serialized (consumable)" domain="[('accel_serial_policy', '=', 'consumable'), ('type', '=', 'consu')]" groups="advance_drone.group_advdrone_admin"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Serial number = single source of truth -->
+    <record id="stock_lot_form_accel" model="ir.ui.view">
+        <field name="name">stock.lot.form.accel</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_accel_trace" type="object" class="oe_stat_button" icon="fa-sitemap" string="Components Inside" groups="advance_drone.group_advdrone_admin"/>
+                <button name="action_accel_trace_reverse" type="object" class="oe_stat_button" icon="fa-reply" string="Used In Drones" groups="advance_drone.group_advdrone_admin"/>
+                <button name="action_accel_flights" type="object" class="oe_stat_button" icon="fa-plane" groups="advance_drone.group_advdrone_admin">
+                    <field name="accel_flight_count" widget="statinfo" string="Flight Tests"/>
+                </button>
+                <button name="action_accel_tickets" type="object" class="oe_stat_button" icon="fa-ticket" groups="advance_drone.group_advdrone_admin">
+                    <field name="accel_ticket_count" widget="statinfo" string="Tickets"/>
+                </button>
+                <button name="action_accel_tasks" type="object" class="oe_stat_button" icon="fa-wrench" groups="advance_drone.group_advdrone_admin">
+                    <field name="accel_task_count" widget="statinfo" string="Repairs / Visits"/>
+                </button>
+                <button name="action_accel_amc" type="object" class="oe_stat_button" icon="fa-calendar-check-o" groups="advance_drone.group_advdrone_admin">
+                    <field name="accel_amc_count" widget="statinfo" string="AMC"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="accel_delivery_date" groups="advance_drone.group_advdrone_admin"/>
+                <field name="accel_warranty_end" groups="advance_drone.group_advdrone_admin"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Helpdesk ticket: unit serial + failed component + recurring flag -->
+    <record id="helpdesk_ticket_form_accel" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.accel</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='extra_info']" position="before">
+                <page string="Unit &amp; Warranty" name="accel_unit" groups="advance_drone.group_advdrone_admin">
+                    <group>
+                        <group string="Unit under repair">
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="accel_warranty_end"/>
+                        </group>
+                        <group string="Failure">
+                            <field name="accel_failed_component_id"/>
+                            <field name="accel_failed_lot_id"/>
+                            <field name="accel_recurrence_count"/>
+                            <field name="accel_is_recurring"/>
+                            <field name="accel_ca_id"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-danger" role="alert" invisible="not accel_is_recurring">
+                        Recurring failure of this component – a Corrective Action has been sent to R&amp;D.
+                    </div>
+                    <button name="action_view_corrective_action" type="object" class="btn-primary" string="Open Corrective Action" invisible="not accel_ca_id"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Field service task: unit serial + failed component -->
+    <record id="project_task_form_accel" model="ir.ui.view">
+        <field name="name">project.task.form.accel</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='description_page']" position="after">
+                <page string="Unit / Repair" name="accel_unit" invisible="not is_fsm" groups="advance_drone.group_advdrone_admin">
+                    <group>
+                        <group><field name="accel_lot_id"/><field name="accel_failed_component_id"/></group>
+                        <group><field name="accel_amc_contract_id"/><field name="accel_visit_month"/></group>
+                    </group>
+                    <field name="accel_repair_notes" placeholder="Repair notes / parts replaced…"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Sale order → tender -->
+    <record id="sale_order_form_accel" model="ir.ui.view">
+        <field name="name">sale.order.form.accel</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='client_order_ref']" position="after">
+                <field name="accel_tender_id" groups="advance_drone.group_advdrone_admin"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

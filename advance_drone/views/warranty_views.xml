@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_accel_corrective_action_list" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.corrective.action.list</field>
+        <field name="model">accel.corrective.action</field>
+        <field name="arch" type="xml">
+            <list><field name="reference"/><field name="name"/><field name="source"/><field name="product_id"/>
+                <field name="ticket_count"/><field name="eco_id"/><field name="responsible_id"/><field name="state" widget="badge"/></list>
+        </field>
+    </record>
+    <record id="view_accel_corrective_action_form" model="ir.ui.view">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">accel.corrective.action.form</field>
+        <field name="model">accel.corrective.action</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_analysis" type="object" string="Start Root-cause Analysis" invisible="state != 'new'" class="btn-primary"/>
+                    <button name="action_raise_eco" type="object" string="Raise ECO (Engineering Change)" invisible="eco_id or state == 'closed'" class="btn-primary"/>
+                    <button name="action_close" type="object" string="Close" invisible="state == 'closed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_tickets" type="object" class="oe_stat_button" icon="fa-ticket">
+                            <field name="ticket_count" widget="statinfo" string="Tickets"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert">Customization — recurring field failures are routed back to R&amp;D as a Corrective Action, then an ECO.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="reference"/><field name="source"/><field name="product_id"/><field name="responsible_id"/></group>
+                        <group><field name="eco_id"/><field name="flight_test_id" invisible="source != 'flight_test'"/></group>
+                    </group>
+                    <group><field name="description"/><field name="root_cause"/></group>
+                    <field name="ticket_ids" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_accel_corrective_action" model="ir.actions.act_window">
+        <field name="groups_id" eval="[(4, ref('advance_drone.group_advdrone_admin'))]"/>
+        <field name="name">Corrective Actions to R&amp;D</field>
+        <field name="res_model">accel.corrective.action</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
