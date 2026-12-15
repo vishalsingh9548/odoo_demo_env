@@ -152,3 +152,7 @@ Charts can carry axis headings: a stage module passes `xlabel` (bottom axis) and
 ## Fix (2026-11-20) — Wattage Tolerance no longer clashes with Advance Manufacturing
 - `csl_epc_core` and `advance_manufacturing` both defined `sale.order.tolerance_type` with different options; Odoo kept the EPC list and rejected Advance Manufacturing's "Negative". Solar EPC now uses its own field `epc_tolerance_type` (Positive / ± Range) on the Solar EPC Terms tab; `advance_manufacturing` is untouched and keeps `tolerance_type` with all its options. `csl_solar_epc/demo/epc_demo.xml` uses the new name.
 - Upgrade `csl_epc_core,csl_solar_epc`. No migration script: on an existing database, copy old values once with `UPDATE sale_order SET epc_tolerance_type = tolerance_type WHERE is_epc_order AND tolerance_type IN ('positive','range');`
+
+## Fix (2026-12-15) — Sales order confirmation no longer fails with "takes 1 positional argument"
+- `models/sale_order_line.py`: `_action_launch_stock_rule` now accepts and forwards `**kwargs` instead of a positional `previous_product_uom_qty`. Odoo's `repair` module overrides this method with `**kwargs` only, so the positional call raised `TypeError` on every sales order confirmation (and on invoice/bill posting paths that reach it) in databases with `repair` installed. Behaviour for EPC orders is unchanged.
+- Code-only change, no data migration. Restart the server (module code reload); no upgrade needed.

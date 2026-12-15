@@ -9,6 +9,7 @@ class SaleOrderLine(models.Model):
     stock out twice. Ordinary sales orders are completely untouched."""
     _inherit = 'sale.order.line'
 
-    def _action_launch_stock_rule(self, previous_product_uom_qty=False):
+    def _action_launch_stock_rule(self, **kwargs):
+        # keyword-only: other overrides in the chain (e.g. repair) accept only **kwargs
         epc_lines = self.filtered(lambda line: line.order_id._epc_should_create_project())
-        return super(SaleOrderLine, self - epc_lines)._action_launch_stock_rule(previous_product_uom_qty)
+        return super(SaleOrderLine, self - epc_lines)._action_launch_stock_rule(**kwargs)
