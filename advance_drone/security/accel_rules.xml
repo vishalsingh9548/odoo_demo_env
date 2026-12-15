@@ -36,4 +36,19 @@
         <field name="model_id" ref="model_accel_prototype"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_engineering_workload_company" model="ir.rule">
+        <field name="name">Engineering workload: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_engineering_workload"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_rnd_spend_company" model="ir.rule">
+        <field name="name">R&amp;D spend: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_rnd_spend"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_vendor_price_company" model="ir.rule">
+        <field name="name">Vendor price comparison: only the allowed companies</field>
+        <field name="model_id" ref="model_accel_vendor_price"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

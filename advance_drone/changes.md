@@ -217,3 +217,8 @@ Folder and technical name changed from accel_uav_demo to advance_drone (all file
 - **Why:** The module goes on a shared demo server with several other demos that are also group-based; users outside this demo must not see or be changed by it.
 - **Impact:** The role-wise rules (WH-1 / WH-2 stores, own flight tests, own field visits) and the 15 demo users are no longer part of the module; the `admin` user gets the group on install. Old role steps in `fulluserflow.md` are all done as Administrator.
 - Finance menu 'R&D Spend per Product' (menu_fin_spend, under Accounting) kept: `accountant` (the Accounting app, which brings `account_accountant`) added to the module dependencies so its parent menu always exists; the same report is also under PLM. Visible to the Advance Drone administrator group only.
+
+## 39. Company isolation for the three SQL reports
+- **What:** Engineering Workload, R&D Spend per Product and Vendor Price Comparison are database views that read every company's rows. Each now carries a `company_id` column and a company record rule (own company or shared records only).
+- **Why:** With only Advance Drones selected, the R&D dashboard read an employee of another company ("Marc D", Solar Energies) and failed with an access error; Vendor Price Comparison listed other companies' products.
+- **Impact:** Each report shows only the selected companies' rows. Upgrade `advance_drone` once so the views are rebuilt (restart alone is not enough).

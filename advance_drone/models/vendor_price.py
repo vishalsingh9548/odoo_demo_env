@@ -22,6 +22,7 @@ class AccelVendorPrice(models.Model):
         ('conditional', 'Conditional'), ('disqualified', 'Disqualified')], readonly=True, help='Vendor approval status.', groups=GROUP)
     is_best = fields.Boolean('Best Price', readonly=True, help='Tick = cheapest vendor for this part.', groups=GROUP)
     is_fastest = fields.Boolean('Shortest Lead Time', readonly=True, help='Tick = quickest vendor for this part.', groups=GROUP)
+    company_id = fields.Many2one('res.company', 'Company', readonly=True, help='Company the price line belongs to (empty = shared).', groups=GROUP)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -39,13 +40,15 @@ class AccelVendorPrice(models.Model):
                              WHERE pp.product_tmpl_id = si.product_tmpl_id AND po.partner_id = si.partner_id
                                AND po.state IN ('purchase', 'done')
                              ORDER BY po.date_order DESC LIMIT 1) AS last_po_price,
-                           p.accel_supplier_rating AS rating, p.accel_supplier_status AS qualification
+                           p.accel_supplier_rating AS rating, p.accel_supplier_status AS qualification,
+                           COALESCE(si.company_id, pt.company_id) AS company_id
                       FROM product_supplierinfo si
                       JOIN res_partner p ON p.id = si.partner_id
+                      JOIN product_template pt ON pt.id = si.product_tmpl_id
                      WHERE si.product_tmpl_id IS NOT NULL
                 )
                 SELECT b.id, b.product_tmpl_id, b.partner_id, b.min_qty, b.delay, b.price, b.currency_id,
-                       b.price_inr, b.last_po_price, b.rating, b.qualification,
+                       b.price_inr, b.last_po_price, b.rating, b.qualification, b.company_id,
                        (b.price_inr = MIN(b.price_inr) OVER (PARTITION BY b.product_tmpl_id)) AS is_best,
                        (b.delay = MIN(b.delay) OVER (PARTITION BY b.product_tmpl_id)) AS is_fastest
                   FROM base b

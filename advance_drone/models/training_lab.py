@@ -115,19 +115,21 @@ class AccelEngineeringWorkload(models.Model):
     project_id = fields.Many2one('project.project', 'Project', readonly=True, help='Project.', groups=GROUP)
     kind = fields.Selection([('logged', 'Hours logged'), ('planned', 'Hours planned (open tasks)')], readonly=True, help='Hours already logged, or planned on open tasks.', groups=GROUP)
     hours = fields.Float(readonly=True, help='Hours.', groups=GROUP)
+    company_id = fields.Many2one('res.company', 'Company', readonly=True, help='Company the hours belong to.', groups=GROUP)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute("""
             CREATE OR REPLACE VIEW %s AS (
                 SELECT aal.id AS id, aal.date, aal.employee_id, aal.project_id, 'logged' AS kind,
-                       aal.unit_amount AS hours
+                       aal.unit_amount AS hours, aal.company_id AS company_id
                   FROM account_analytic_line aal WHERE aal.project_id IS NOT NULL
                 UNION ALL
                 SELECT -t.id AS id, COALESCE(t.date_deadline::date, CURRENT_DATE) AS date, emp.id AS employee_id,
                        t.project_id, 'planned' AS kind,
                        COALESCE(t.allocated_hours, 0) / GREATEST(
-                           (SELECT COUNT(*) FROM project_task_user_rel r2 WHERE r2.task_id = t.id), 1) AS hours
+                           (SELECT COUNT(*) FROM project_task_user_rel r2 WHERE r2.task_id = t.id), 1) AS hours,
+                       t.company_id AS company_id
                   FROM project_task t
                   JOIN project_task_user_rel r ON r.task_id = t.id
                   JOIN res_users u ON u.id = r.user_id
