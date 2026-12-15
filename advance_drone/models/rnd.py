@@ -89,6 +89,7 @@ class AccelRndSpend(models.Model):
     project_id = fields.Many2one('project.project', 'Project', readonly=True, help='Project.', groups=GROUP)
     amount = fields.Float('Spend (INR)', readonly=True, help='Amount in rupees.', groups=GROUP)
     hours = fields.Float('Hours', readonly=True, help='Hours.', groups=GROUP)
+    company_id = fields.Many2one('res.company', 'Company', readonly=True, help='Company the spend belongs to.', groups=GROUP)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -97,7 +98,8 @@ class AccelRndSpend(models.Model):
                 SELECT aal.id AS id, aal.date, pt.id AS product_tmpl_id, aal.account_id,
                        aal.accel_cost_type AS cost_type, aal.name, aal.employee_id, aal.project_id,
                        -aal.amount AS amount,
-                       CASE WHEN aal.project_id IS NOT NULL THEN aal.unit_amount ELSE 0 END AS hours
+                       CASE WHEN aal.project_id IS NOT NULL THEN aal.unit_amount ELSE 0 END AS hours,
+                       aal.company_id AS company_id
                   FROM account_analytic_line aal
                   JOIN product_template pt ON pt.accel_rnd_account_id = aal.account_id
             )""" % self._table)
