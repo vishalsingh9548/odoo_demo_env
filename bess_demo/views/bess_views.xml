@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Serial / lot: trace button, warranty, quarantine ============ -->
+    <record id="stock_lot_form_bess" model="ir.ui.view">
+        <field name="name">stock.lot.form.bess</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_vt_trace" type="object" string="Trace this serial" class="btn-primary"/>
+                    <button name="action_vt_release_quarantine" type="object" string="Release from quarantine"
+                            invisible="not vt_quarantine" groups="bess_demo.group_bess_quality"/>
+                </header>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Traceability &amp; Warranty">
+                    <group>
+                        <field name="vt_vendor_id"/>
+                        <field name="vt_receipt_date"/>
+                        <field name="vt_quarantine"/>
+                    </group>
+                    <group>
+                        <field name="vt_customer_id"/>
+                        <field name="vt_delivery_date"/>
+                        <field name="vt_warranty_months"/>
+                        <field name="vt_warranty_end"/>
+                        <field name="vt_warranty_state" widget="badge"
+                               decoration-success="vt_warranty_state == 'active'" decoration-danger="vt_warranty_state == 'expired'"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="stock_lot_search_bess" model="ir.ui.view">
+        <field name="name">stock.lot.search.bess</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.search_product_lot_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="vt_quarantine" string="Quarantined" domain="[('vt_quarantine', '=', True)]"/>
+                <filter name="vt_delivered" string="Delivered" domain="[('vt_delivery_date', '!=', False)]"/>
+                <field name="vt_vendor_id"/>
+                <field name="vt_customer_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============ Traceability screen ============ -->
+    <record id="vt_serial_trace_form" model="ir.ui.view">
+        <field name="name">vt.serial.trace.form</field>
+        <field name="model">vt.serial.trace</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <div class="d-flex align-items-end gap-3">
+                        <div style="min-width:320px"><label for="serial" string="Serial / Lot number"/>
+                            <field name="serial" placeholder="e.g. BESS215-0001"/></div>
+                        <button name="action_trace" type="object" string="Trace" class="btn-primary"/>
+                    </div>
+                    <field name="lot_id" invisible="1"/>
+                    <field name="trace_html" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_vt_serial_trace" model="ir.actions.act_window">
+        <field name="name">Traceability by Serial</field>
+        <field name="res_model">vt.serial.trace</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ============ Quote: stock check & shortage ============ -->
+    <record id="sale_order_form_bess" model="ir.ui.view">
+        <field name="name">sale.order.form.bess</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_vt_shortage" type="object" string="Stock Check &amp; Shortage"
+                        invisible="state in ('cancel', 'done')"/>
+                <button name="action_vt_create_amc_contract" type="object" string="Create AMC Contract"
+                        invisible="state != 'sale' or is_subscription or vt_amc_contract_count &gt; 0"/>
+                <button name="action_vt_create_ticket" type="object" string="Create Ticket"
+                        invisible="state != 'sale' or is_subscription"/>
+                <button name="action_vt_create_subcontract" type="object" string="Subcontract PCBA"
+                        invisible="state != 'sale' or is_subscription"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_vt_open_amc_contract" type="object" class="oe_stat_button" icon="fa-calendar-check-o"
+                        invisible="vt_amc_contract_count == 0">
+                    <field name="vt_amc_contract_count" widget="statinfo" string="AMC Contract"/>
+                </button>
+                <button name="action_vt_view_rfqs" type="object" class="oe_stat_button" icon="fa-envelope-o"
+                        invisible="vt_rfq_count == 0">
+                    <field name="vt_rfq_count" widget="statinfo" string="RFQs"/>
+                </button>
+                <button name="action_vt_view_subscriptions" type="object" class="oe_stat_button" icon="fa-refresh"
+                            invisible="vt_subscription_count == 0">
+                        <field name="vt_subscription_count" widget="statinfo" string="Subscriptions"/>
+                    </button>
+                    <button name="action_vt_view_amc" type="object" class="oe_stat_button" icon="fa-wrench"
+                            invisible="vt_amc_count == 0">
+                        <field name="vt_amc_count" widget="statinfo" string="AMC Fee"/>
+                    </button>
+                    <button name="action_vt_view_tickets" type="object" class="oe_stat_button" icon="fa-life-ring"
+                            invisible="vt_ticket_count == 0">
+                        <field name="vt_ticket_count" widget="statinfo" string="Support Tickets"/>
+                    </button>
+                    <button name="action_vt_open_source" type="object" class="oe_stat_button" icon="fa-link"
+                            invisible="not vt_source_order_id">
+                        <div class="o_stat_info"><span class="o_stat_text">Cabinet Order</span></div>
+                    </button>
+                    <button name="action_vt_view_subcontract" type="object" class="oe_stat_button" icon="fa-industry"
+                            invisible="vt_subcontract_count == 0">
+                        <field name="vt_subcontract_count" widget="statinfo" string="Subcontracting"/>
+                    </button>
+                    <button name="action_vt_view_pos" type="object" class="oe_stat_button" icon="fa-shopping-cart"
+                        invisible="vt_po_count == 0">
+                    <field name="vt_po_count" widget="statinfo" string="Purchase Orders"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="vt_source_order_id" options="{'no_create': True}"
+                       invisible="not is_subscription" string="Cabinet Order"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="vt_shortage_wizard_form" model="ir.ui.view">
+        <field name="name">vt.shortage.wizard.form</field>
+        <field name="model">vt.shortage.wizard</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <group>
+                    <group><field name="order_id"/><field name="summary" nolabel="0" string="Result"/></group>
+                    <group><field name="promise_date"/><field name="compare_vendors"/></group>
+                </group>
+                <field name="line_ids">
+                    <list create="0" delete="0" decoration-danger="status == 'short'" decoration-warning="status == 'incoming'">
+                        <field name="product_id"/>
+                        <field name="required"/>
+                        <field name="on_hand"/>
+                        <field name="incoming"/>
+                        <field name="shortage"/>
+                        <field name="status" widget="badge" decoration-success="status == 'ok'"
+                               decoration-warning="status == 'incoming'" decoration-danger="status == 'short'"/>
+                        <field name="vendor_id"/>
+                        <field name="lead_days"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_raise_rfq" type="object" string="Raise RFQ for shortage" class="btn-primary"
+                            invisible="shortage_count == 0"/>
+                    <field name="shortage_count" invisible="1"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ BOM: import from Excel + design files ============ -->
+    <record id="mrp_bom_form_bess" model="ir.ui.view">
+        <field name="name">mrp.bom.form.bess</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_vt_import_excel" type="object" string="Import BOM from Excel" class="btn-primary"/>
+                </header>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Design &amp; Manufacturing Files" name="vt_design_files">
+                    <field name="vt_design_file_ids">
+                        <list editable="bottom">
+                            <field name="file_type"/>
+                            <field name="name"/>
+                            <field name="revision"/>
+                            <field name="file" filename="filename"/>
+                            <field name="filename" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="vt_bom_import_form" model="ir.ui.view">
+        <field name="name">vt.bom.import.form</field>
+        <field name="model">vt.bom.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="bom_id" readonly="1"/>
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="replace"/>
+                    <field name="result" invisible="not result"/>
+                </group>
+                <p class="text-muted">Step 1: download the sample sheet. Step 2: fill it in the same layout (Component Code | Name | Quantity). Step 3: upload it here and click Import.</p>
+                <footer>
+                    <button name="action_download_template" type="object" string="Download Sample Template" class="btn-secondary"/>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Product: warranty & capacity ============ -->
+    <record id="product_template_form_bess" model="ir.ui.view">
+        <field name="name">product.template.form.bess</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="vt_capacity_kwh"/>
+                <field name="vt_warranty_months"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============ Vendor prices: landed cost + best rate ============ -->
+    <record id="supplierinfo_list_bess" model="ir.ui.view">
+        <field name="name">product.supplierinfo.list.bess</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="inherit_id" ref="product.product_supplierinfo_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='price']" position="after">
+                <field name="vt_duty_pct" optional="show"/>
+                <field name="vt_freight_pct" optional="show"/>
+                <field name="vt_landed_company" optional="show"/>
+                <field name="vt_best" widget="boolean" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="supplierinfo_compare_list" model="ir.ui.view">
+        <field name="name">product.supplierinfo.compare.list</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-success="vt_best">
+                <field name="product_tmpl_id"/>
+                <field name="partner_id"/>
+                <field name="min_qty"/>
+                <field name="currency_id"/>
+                <field name="price"/>
+                <field name="vt_duty_pct"/>
+                <field name="vt_freight_pct"/>
+                <field name="vt_landed_company" sum="Total"/>
+                <field name="delay"/>
+                <field name="vt_best" widget="boolean"/>
+            </list>
+        </field>
+    </record>
+    <record id="supplierinfo_compare_search" model="ir.ui.view">
+        <field name="name">product.supplierinfo.compare.search</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_tmpl_id"/>
+                <field name="partner_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_product" string="Part" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="g_vendor" string="Vendor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_currency" string="Currency" context="{'group_by': 'currency_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_vendor_price_compare" model="ir.actions.act_window">
+        <field name="name">Vendor Price Comparison</field>
+        <field name="res_model">product.supplierinfo</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="supplierinfo_compare_list"/>
+        <field name="search_view_id" ref="supplierinfo_compare_search"/>
+        <field name="context">{'search_default_g_product': 1}</field>
+    </record>
+
+    <!-- ============ Vendor quality (reject rate) ============ -->
+    <record id="vt_vendor_quality_list" model="ir.ui.view">
+        <field name="name">vt.vendor.quality.list</field>
+        <field name="model">vt.vendor.quality</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="quality_state == 'fail'">
+                <field name="control_date"/><field name="vendor_id"/><field name="product_id"/><field name="lot_id"/>
+                <field name="picking_id"/><field name="quality_state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="vt_vendor_quality_pivot" model="ir.ui.view">
+        <field name="name">vt.vendor.quality.pivot</field>
+        <field name="model">vt.vendor.quality</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="vendor_id" type="row"/>
+                <field name="passed" type="measure"/>
+                <field name="failed" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="vt_vendor_quality_graph" model="ir.ui.view">
+        <field name="name">vt.vendor.quality.graph</field>
+        <field name="model">vt.vendor.quality</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="True">
+                <field name="vendor_id"/>
+                <field name="passed" type="measure"/>
+                <field name="failed" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="vt_vendor_quality_search" model="ir.ui.view">
+        <field name="name">vt.vendor.quality.search</field>
+        <field name="model">vt.vendor.quality</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vendor_id"/><field name="product_id"/><field name="lot_id"/>
+                <filter name="failed" string="Failed" domain="[('quality_state', '=', 'fail')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_vendor" string="Vendor" context="{'group_by': 'vendor_id'}"/>
+                    <filter name="g_part" string="Part" context="{'group_by': 'product_id'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'control_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_vt_vendor_quality" model="ir.actions.act_window">
+        <field name="name">Vendor Reject Rate</field>
+        <field name="res_model">vt.vendor.quality</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+
+    <!-- ============ Corrective actions ============ -->
+    <record id="vt_corrective_action_form" model="ir.ui.view">
+        <field name="name">vt.corrective.action.form</field>
+        <field name="model">vt.corrective.action</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_raise_eco" type="object" string="Raise ECO to Engineering" class="btn-primary"
+                            invisible="eco_id or state == 'closed'"/>
+                    <button name="action_open_eco" type="object" string="Open ECO" invisible="not eco_id"/>
+                    <button name="action_close" type="object" string="Close" invisible="state == 'closed'"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state != 'closed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group><field name="product_id"/><field name="vendor_id"/><field name="lot_id"/></group>
+                        <group><field name="source"/><field name="fail_count"/><field name="eco_id"/><field name="user_id"/><field name="company_id" invisible="1"/></group>
+                    </group>
+                    <field name="description" placeholder="What keeps failing and what should change?"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="vt_corrective_action_list" model="ir.ui.view">
+        <field name="name">vt.corrective.action.list</field>
+        <field name="model">vt.corrective.action</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'closed'" decoration-danger="fail_count >= 3 and state != 'closed'">
+                <field name="name"/><field name="product_id"/><field name="vendor_id"/><field name="fail_count"/>
+                <field name="source"/><field name="eco_id"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_vt_corrective_action" model="ir.actions.act_window">
+        <field name="name">Corrective Actions</field>
+        <field name="res_model">vt.corrective.action</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ============ Helpdesk ticket: serial, warranty, failed part, ECO ============ -->
+    <record id="helpdesk_ticket_form_bess" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.bess</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_vt_raise_eco" type="object" string="Raise ECO to Engineering"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_vt_open_so" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="not sale_order_id">
+                    <div class="o_stat_info"><span class="o_stat_text">Sale Order</span></div>
+                </button>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <group string="Product &amp; Customer Order">
+                    <group>
+                        <field name="lot_id" string="Serial No." placeholder="Pick the cabinet serial, e.g. BESS215-26-0004"/>
+                        <field name="product_id" string="Cabinet"/>
+                    </group>
+                    <group>
+                        <field name="sale_order_id" string="Customer Order"/>
+                        <field name="vt_part_ids" invisible="1"/>
+                    </group>
+                </group>
+                <group string="Warranty &amp; Failure Analysis">
+                    <group>
+                        <field name="vt_failed_part_id" required="1" domain="[('id', 'in', vt_part_ids)]"
+                               options="{'no_create': True}"/>
+                        <field name="vt_repeat_failure"/>
+                        <field name="vt_corrective_id"/>
+                    </group>
+                    <group>
+                        <field name="vt_warranty_state" widget="badge" decoration-success="vt_warranty_state == 'active'"
+                               decoration-danger="vt_warranty_state == 'expired'"/>
+                        <field name="vt_warranty_end"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="purchase_order_form_bess_link" model="ir.ui.view">
+        <field name="name">purchase.order.form.bess.link</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="vt_sale_order_id" options="{'no_create': True}"
+                       placeholder="Customer order this is for (e.g. S00022)"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

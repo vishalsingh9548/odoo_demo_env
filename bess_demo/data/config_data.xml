@@ -1,0 +1,1899 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="categ_bess" model="product.category">
+        <field name="name">BESS</field>
+    </record>
+    <record id="categ_fg" model="product.category">
+        <field name="name">Finished Systems</field>
+        <field name="parent_id" ref="categ_bess"/>
+    </record>
+    <record id="categ_assy" model="product.category">
+        <field name="name">Sub-assemblies</field>
+        <field name="parent_id" ref="categ_bess"/>
+        <field name="removal_strategy_id" ref="stock.removal_lifo"/>
+    </record>
+    <record id="categ_chip" model="product.category">
+        <field name="name">Chips &amp; Electronics</field>
+        <field name="parent_id" ref="categ_bess"/>
+    </record>
+    <record id="categ_cell" model="product.category">
+        <field name="name">Battery Cells</field>
+        <field name="parent_id" ref="categ_bess"/>
+    </record>
+    <record id="categ_mech" model="product.category">
+        <field name="name">Mechanical &amp; Power</field>
+        <field name="parent_id" ref="categ_bess"/>
+    </record>
+    <record id="categ_ctl" model="product.category">
+        <field name="name">Controllers &amp; Gateways</field>
+        <field name="parent_id" ref="categ_bess"/>
+    </record>
+    <record id="categ_svc" model="product.category">
+        <field name="name">Software &amp; Services</field>
+        <field name="parent_id" ref="categ_bess"/>
+    </record>
+    <record id="base.INR" model="res.currency"><field name="active" eval="True"/></record>
+    <record id="base.CNY" model="res.currency"><field name="active" eval="True"/></record>
+    <record id="base.USD" model="res.currency"><field name="active" eval="True"/></record>
+    <record id="v_cell_cn" model="res.partner">
+        <field name="name">Shenzhen VoltCell Energy Co. Ltd</field>
+        <field name="country_id" ref="base.cn"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.CNY"/>
+    </record>
+    <record id="v_cell_us" model="res.partner">
+        <field name="name">Hefei Anode Technologies (Export)</field>
+        <field name="country_id" ref="base.cn"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.USD"/>
+    </record>
+    <record id="v_cell_in" model="res.partner">
+        <field name="name">Pune Lithium Cells Pvt Ltd</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.INR"/>
+    </record>
+    <record id="v_chip_cn" model="res.partner">
+        <field name="name">Shenzhen ChipLink Electronics</field>
+        <field name="country_id" ref="base.cn"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.CNY"/>
+    </record>
+    <record id="v_chip_hk" model="res.partner">
+        <field name="name">Hong Kong Silicon Trading Ltd</field>
+        <field name="country_id" ref="base.hk"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.USD"/>
+    </record>
+    <record id="v_chip_in" model="res.partner">
+        <field name="name">Bengaluru Semiconductors Pvt Ltd</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.INR"/>
+    </record>
+    <record id="v_pcb_cn" model="res.partner">
+        <field name="name">Dongguan BoardWorks PCB Co.</field>
+        <field name="country_id" ref="base.cn"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.CNY"/>
+    </record>
+    <record id="v_pcb_in" model="res.partner">
+        <field name="name">Chennai Circuits Pvt Ltd</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.INR"/>
+    </record>
+    <record id="v_sub" model="res.partner">
+        <field name="name">Pragati EMS Assemblers Pvt Ltd</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.INR"/>
+    </record>
+    <record id="v_pcs_cn" model="res.partner">
+        <field name="name">Wuxi PowerTech Co.</field>
+        <field name="country_id" ref="base.cn"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.USD"/>
+    </record>
+    <record id="v_pcs_in" model="res.partner">
+        <field name="name">Delta Power Conversion India</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.INR"/>
+    </record>
+    <record id="v_mech_in" model="res.partner">
+        <field name="name">Rajkot Fabricators Pvt Ltd</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.INR"/>
+    </record>
+    <record id="v_mech_cn" model="res.partner">
+        <field name="name">Foshan Metal Works Ltd</field>
+        <field name="country_id" ref="base.cn"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="customer_rank">0</field>
+        <field name="property_purchase_currency_id" ref="base.CNY"/>
+    </record>
+    <record id="v_cust_1" model="res.partner">
+        <field name="name">Sunrise Solar Parks Pvt Ltd</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">0</field>
+        <field name="customer_rank">1</field>
+    </record>
+    <record id="v_cust_2" model="res.partner">
+        <field name="name">Western Grid Utilities Ltd</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">0</field>
+        <field name="customer_rank">1</field>
+    </record>
+    <record id="v_cust_3" model="res.partner">
+        <field name="name">Greenfield Telecom Towers</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">0</field>
+        <field name="customer_rank">1</field>
+    </record>
+    <record id="v_cust_4" model="res.partner">
+        <field name="name">Himalaya Hydro Industries</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">0</field>
+        <field name="customer_rank">1</field>
+    </record>
+    <record id="p_cell" model="product.template">
+        <field name="name">LFP Cell 3.2V 280Ah</field>
+        <field name="default_code">CELL-280</field>
+        <field name="categ_id" ref="categ_cell"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">3300</field>
+        <field name="list_price">4290</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_mcu" model="product.template">
+        <field name="name">ARM Cortex-M Controller Chip</field>
+        <field name="default_code">IC-MCU32</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">640</field>
+        <field name="list_price">832</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_soc" model="product.template">
+        <field name="name">Edge AI Processor SoC</field>
+        <field name="default_code">IC-SOC-AI</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">4200</field>
+        <field name="list_price">5460</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_mon" model="product.template">
+        <field name="name">Cell Monitor IC (16-ch)</field>
+        <field name="default_code">IC-MON16</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">410</field>
+        <field name="list_price">533</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_can" model="product.template">
+        <field name="name">CAN / RS485 Transceiver IC</field>
+        <field name="default_code">IC-CAN485</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">95</field>
+        <field name="list_price">124</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_modem" model="product.template">
+        <field name="name">4G LTE Modem Module</field>
+        <field name="default_code">MOD-4G</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">1250</field>
+        <field name="list_price">1625</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_pcb" model="product.template">
+        <field name="name">BMS Bare PCB (6-layer)</field>
+        <field name="default_code">PCB-BMS-6L</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">520</field>
+        <field name="list_price">676</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_pcb_edge" model="product.template">
+        <field name="name">Edge Controller Bare PCB (8-layer)</field>
+        <field name="default_code">PCB-EDGE-8L</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">1450</field>
+        <field name="list_price">1885</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_pcb_pro" model="product.template">
+        <field name="name">Pro Controller Bare PCB (6-layer)</field>
+        <field name="default_code">PCB-PRO-6L</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">780</field>
+        <field name="list_price">1014</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_pcb_mini" model="product.template">
+        <field name="name">Mini Gateway Bare PCB (4-layer)</field>
+        <field name="default_code">PCB-MINI-4L</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">340</field>
+        <field name="list_price">442</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_pcb_node" model="product.template">
+        <field name="name">Node Module Bare PCB (4-layer)</field>
+        <field name="default_code">PCB-NODE-4L</field>
+        <field name="categ_id" ref="categ_chip"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">lot</field>
+        <field name="standard_price">290</field>
+        <field name="list_price">377</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy'), ref('mrp_subcontracting.route_resupply_subcontractor_mto')])]"/>
+    </record>
+    <record id="p_hous" model="product.template">
+        <field name="name">DIN-rail Controller Housing</field>
+        <field name="default_code">HOUS-DIN</field>
+        <field name="categ_id" ref="categ_mech"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">none</field>
+        <field name="standard_price">650</field>
+        <field name="list_price">845</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_psu" model="product.template">
+        <field name="name">Industrial 24V Power Supply</field>
+        <field name="default_code">PSU-24V</field>
+        <field name="categ_id" ref="categ_mech"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">none</field>
+        <field name="standard_price">1450</field>
+        <field name="list_price">1885</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_busbar" model="product.template">
+        <field name="name">Busbar &amp; Interconnect Kit</field>
+        <field name="default_code">KIT-BUSBAR</field>
+        <field name="categ_id" ref="categ_mech"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">none</field>
+        <field name="standard_price">1900</field>
+        <field name="list_price">2470</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_pcs" model="product.template">
+        <field name="name">PCS Module 50 kW</field>
+        <field name="default_code">PCS-50</field>
+        <field name="categ_id" ref="categ_mech"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">185000</field>
+        <field name="list_price">240500</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_cool" model="product.template">
+        <field name="name">Liquid Cooling Unit 10 kW</field>
+        <field name="default_code">COOL-10</field>
+        <field name="categ_id" ref="categ_mech"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">96000</field>
+        <field name="list_price">124800</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_encl" model="product.template">
+        <field name="name">Outdoor Cabinet Enclosure IP55</field>
+        <field name="default_code">ENCL-IP55</field>
+        <field name="categ_id" ref="categ_mech"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">none</field>
+        <field name="standard_price">142000</field>
+        <field name="list_price">184600</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_fire" model="product.template">
+        <field name="name">Fire Suppression Kit</field>
+        <field name="default_code">KIT-FIRE</field>
+        <field name="categ_id" ref="categ_mech"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">none</field>
+        <field name="standard_price">38000</field>
+        <field name="list_price">49400</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_harn" model="product.template">
+        <field name="name">Power &amp; Signal Harness Kit</field>
+        <field name="default_code">KIT-HARN</field>
+        <field name="categ_id" ref="categ_mech"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">none</field>
+        <field name="standard_price">27500</field>
+        <field name="list_price">35750</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+    </record>
+    <record id="p_pcba" model="product.template">
+        <field name="name">BMS Board (PCBA, assembled)</field>
+        <field name="default_code">PCBA-BMS</field>
+        <field name="categ_id" ref="categ_assy"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">5600</field>
+        <field name="list_price">7300</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+        <field name="vt_warranty_months">24</field>
+    </record>
+    <record id="p_pcba_edge" model="product.template">
+        <field name="name">Gridlink Edge AI Controller Board (PCBA)</field>
+        <field name="default_code">PCBA-EDGE</field>
+        <field name="categ_id" ref="categ_assy"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">21500</field>
+        <field name="list_price">27950</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+        <field name="vt_warranty_months">24</field>
+    </record>
+    <record id="p_pcba_pro" model="product.template">
+        <field name="name">Gridlink Pro EMS Controller Board (PCBA)</field>
+        <field name="default_code">PCBA-PRO</field>
+        <field name="categ_id" ref="categ_assy"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">9800</field>
+        <field name="list_price">12740</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+        <field name="vt_warranty_months">24</field>
+    </record>
+    <record id="p_pcba_mini" model="product.template">
+        <field name="name">Gridlink Mini IoT Gateway Board (PCBA)</field>
+        <field name="default_code">PCBA-MINI</field>
+        <field name="categ_id" ref="categ_assy"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">4300</field>
+        <field name="list_price">5590</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+        <field name="vt_warranty_months">24</field>
+    </record>
+    <record id="p_pcba_node" model="product.template">
+        <field name="name">Gridlink Node Expansion Board (PCBA)</field>
+        <field name="default_code">PCBA-NODE</field>
+        <field name="categ_id" ref="categ_assy"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">2900</field>
+        <field name="list_price">3770</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">True</field>
+        <field name="route_ids" eval="[(6, 0, [ref('purchase_stock.route_warehouse0_buy')])]"/>
+        <field name="vt_warranty_months">24</field>
+    </record>
+    <record id="p_ctl_edge" model="product.template">
+        <field name="name">Gridlink Edge</field>
+        <field name="default_code">GL-EDGE</field>
+        <field name="l10n_in_hsn_code">85371000</field>
+        <field name="categ_id" ref="categ_ctl"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">28900</field>
+        <field name="list_price">42000</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="route_ids" eval="[(6, 0, [ref('mrp.route_warehouse0_manufacture')])]"/>
+        <field name="vt_warranty_months">24</field>
+        <field name="sale_delay">10</field>
+        <field name="description_sale">Flagship AI edge controller for battery storage</field>
+    </record>
+    <record id="p_ctl_pro" model="product.template">
+        <field name="name">Gridlink Pro</field>
+        <field name="default_code">GL-PRO</field>
+        <field name="l10n_in_hsn_code">85371000</field>
+        <field name="categ_id" ref="categ_ctl"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">16800</field>
+        <field name="list_price">24500</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="route_ids" eval="[(6, 0, [ref('mrp.route_warehouse0_manufacture')])]"/>
+        <field name="vt_warranty_months">24</field>
+        <field name="sale_delay">10</field>
+        <field name="description_sale">Industrial EMS controller for BESS</field>
+    </record>
+    <record id="p_ctl_mini" model="product.template">
+        <field name="name">Gridlink Mini</field>
+        <field name="default_code">GL-MINI</field>
+        <field name="l10n_in_hsn_code">85371000</field>
+        <field name="categ_id" ref="categ_ctl"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">7400</field>
+        <field name="list_price">11800</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="route_ids" eval="[(6, 0, [ref('mrp.route_warehouse0_manufacture')])]"/>
+        <field name="vt_warranty_months">24</field>
+        <field name="sale_delay">10</field>
+        <field name="description_sale">Compact IoT gateway for asset monitoring</field>
+    </record>
+    <record id="p_ctl_node" model="product.template">
+        <field name="name">Gridlink Node</field>
+        <field name="default_code">GL-NODE</field>
+        <field name="l10n_in_hsn_code">85371000</field>
+        <field name="categ_id" ref="categ_ctl"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">4700</field>
+        <field name="list_price">7600</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="route_ids" eval="[(6, 0, [ref('mrp.route_warehouse0_manufacture')])]"/>
+        <field name="vt_warranty_months">24</field>
+        <field name="sale_delay">10</field>
+        <field name="description_sale">Monitoring expansion module for Gridlink Pro</field>
+    </record>
+    <record id="p_module" model="product.template">
+        <field name="name">Battery Rack Module 14.3 kWh</field>
+        <field name="default_code">MOD-143</field>
+        <field name="categ_id" ref="categ_assy"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">64000</field>
+        <field name="list_price">84000</field>
+        <field name="sale_ok">False</field>
+        <field name="purchase_ok">False</field>
+        <field name="route_ids" eval="[(6, 0, [ref('mrp.route_warehouse0_manufacture')])]"/>
+        <field name="vt_warranty_months">60</field>
+    </record>
+    <!-- Make-to-order route is archived by default; switch it on so a confirmed sale of a cabinet raises its Manufacturing Order -->
+    <record id="stock.route_warehouse0_mto" model="stock.route">
+        <field name="active" eval="True"/>
+    </record>
+    <record id="p_c100" model="product.template">
+        <field name="name">Voltrak BESS Cabinet 100 kWh</field>
+        <field name="default_code">BESS-100</field>
+        <field name="l10n_in_hsn_code">85076000</field>
+        <field name="categ_id" ref="categ_fg"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">3180000</field>
+        <field name="list_price">4350000</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="route_ids" eval="[(6, 0, [ref('mrp.route_warehouse0_manufacture'), ref('stock.route_warehouse0_mto')])]"/>
+        <field name="vt_capacity_kwh">100</field>
+        <field name="vt_warranty_months">60</field>
+        <field name="sale_delay">21</field>
+        <field name="description_sale">100 kWh containerised LFP battery energy storage system with BMS, PCS, liquid cooling and fire suppression.</field>
+    </record>
+    <record id="p_c215" model="product.template">
+        <field name="name">Voltrak BESS Cabinet 215 kWh</field>
+        <field name="default_code">BESS-215</field>
+        <field name="l10n_in_hsn_code">85076000</field>
+        <field name="categ_id" ref="categ_fg"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">6350000</field>
+        <field name="list_price">8600000</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="route_ids" eval="[(6, 0, [ref('mrp.route_warehouse0_manufacture'), ref('stock.route_warehouse0_mto')])]"/>
+        <field name="vt_capacity_kwh">215</field>
+        <field name="vt_warranty_months">60</field>
+        <field name="sale_delay">21</field>
+        <field name="description_sale">215 kWh containerised LFP battery energy storage system with BMS, PCS, liquid cooling and fire suppression.</field>
+    </record>
+    <record id="p_c500" model="product.template">
+        <field name="name">Voltrak BESS Cabinet 500 kWh</field>
+        <field name="default_code">BESS-500</field>
+        <field name="l10n_in_hsn_code">85076000</field>
+        <field name="categ_id" ref="categ_fg"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="tracking">serial</field>
+        <field name="standard_price">14300000</field>
+        <field name="list_price">19200000</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="route_ids" eval="[(6, 0, [ref('mrp.route_warehouse0_manufacture'), ref('stock.route_warehouse0_mto')])]"/>
+        <field name="vt_capacity_kwh">500</field>
+        <field name="vt_warranty_months">60</field>
+        <field name="sale_delay">21</field>
+        <field name="description_sale">500 kWh containerised LFP battery energy storage system with BMS, PCS, liquid cooling and fire suppression.</field>
+    </record>
+    <record id="p_ems" model="product.template">
+        <field name="name">Gridmind EMS Cloud (per site, monthly)</field>
+        <field name="default_code">EMS-CLOUD</field>
+        <field name="l10n_in_hsn_code">997331</field>
+        <field name="categ_id" ref="categ_svc"/>
+        <field name="type">service</field>
+        <field name="list_price">18000</field>
+        <field name="standard_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="recurring_invoice">True</field>
+    </record>
+    <record id="p_ems_ent" model="product.template">
+        <field name="name">Gridmind EMS Enterprise (per site, yearly)</field>
+        <field name="default_code">EMS-ENT</field>
+        <field name="l10n_in_hsn_code">997331</field>
+        <field name="categ_id" ref="categ_svc"/>
+        <field name="type">service</field>
+        <field name="list_price">360000</field>
+        <field name="standard_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="recurring_invoice">True</field>
+    </record>
+    <record id="p_amc" model="product.template">
+        <field name="name">Annual Maintenance Contract (AMC)</field>
+        <field name="default_code">AMC-BESS</field>
+        <field name="l10n_in_hsn_code">998719</field>
+        <field name="categ_id" ref="categ_svc"/>
+        <field name="type">service</field>
+        <field name="list_price">240000</field>
+        <field name="standard_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+        <field name="recurring_invoice">True</field>
+    </record>
+    <record id="p_inst" model="product.template">
+        <field name="name">Installation &amp; Commissioning</field>
+        <field name="default_code">SVC-INST</field>
+        <field name="l10n_in_hsn_code">998732</field>
+        <field name="categ_id" ref="categ_svc"/>
+        <field name="type">service</field>
+        <field name="list_price">350000</field>
+        <field name="standard_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+    </record>
+    <record id="plan_monthly" model="sale.subscription.plan">
+        <field name="name">Monthly</field>
+        <field name="billing_period_value">1</field>
+        <field name="billing_period_unit">month</field>
+    </record>
+    <record id="plan_yearly" model="sale.subscription.plan">
+        <field name="name">Yearly</field>
+        <field name="billing_period_value">1</field>
+        <field name="billing_period_unit">year</field>
+    </record>
+    <record id="price_ems" model="sale.subscription.pricing">
+        <field name="plan_id" ref="plan_monthly"/>
+        <field name="product_template_id" ref="p_ems"/>
+        <field name="price">18000</field>
+    </record>
+    <record id="price_ems_ent" model="sale.subscription.pricing">
+        <field name="plan_id" ref="plan_yearly"/>
+        <field name="product_template_id" ref="p_ems_ent"/>
+        <field name="price">360000</field>
+    </record>
+    <record id="price_amc" model="sale.subscription.pricing">
+        <field name="plan_id" ref="plan_yearly"/>
+        <field name="product_template_id" ref="p_amc"/>
+        <field name="price">240000</field>
+    </record>
+    <record id="si_0" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_cell"/>
+        <field name="partner_id" ref="v_cell_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">232</field>
+        <field name="delay">28</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_1" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_cell"/>
+        <field name="partner_id" ref="v_cell_us"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">33.4</field>
+        <field name="delay">35</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">4</field>
+    </record>
+    <record id="si_2" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_cell"/>
+        <field name="partner_id" ref="v_cell_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">3480</field>
+        <field name="delay">10</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_3" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_mcu"/>
+        <field name="partner_id" ref="v_chip_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">41</field>
+        <field name="delay">21</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_4" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_mcu"/>
+        <field name="partner_id" ref="v_chip_hk"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">5.4</field>
+        <field name="delay">18</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_5" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_mcu"/>
+        <field name="partner_id" ref="v_chip_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">640</field>
+        <field name="delay">7</field>
+        <field name="min_qty">25</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_6" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_soc"/>
+        <field name="partner_id" ref="v_chip_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">268</field>
+        <field name="delay">30</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_7" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_soc"/>
+        <field name="partner_id" ref="v_chip_hk"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">34.5</field>
+        <field name="delay">25</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_8" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_soc"/>
+        <field name="partner_id" ref="v_chip_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">4350</field>
+        <field name="delay">14</field>
+        <field name="min_qty">10</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_9" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_mon"/>
+        <field name="partner_id" ref="v_chip_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">27</field>
+        <field name="delay">21</field>
+        <field name="min_qty">200</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_10" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_mon"/>
+        <field name="partner_id" ref="v_chip_hk"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">3.6</field>
+        <field name="delay">18</field>
+        <field name="min_qty">200</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_11" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_mon"/>
+        <field name="partner_id" ref="v_chip_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">410</field>
+        <field name="delay">7</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_12" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_can"/>
+        <field name="partner_id" ref="v_chip_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">6.1</field>
+        <field name="delay">21</field>
+        <field name="min_qty">500</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_13" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_can"/>
+        <field name="partner_id" ref="v_chip_hk"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">0.82</field>
+        <field name="delay">18</field>
+        <field name="min_qty">500</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_14" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_can"/>
+        <field name="partner_id" ref="v_chip_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">98</field>
+        <field name="delay">7</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_15" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_modem"/>
+        <field name="partner_id" ref="v_chip_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">88</field>
+        <field name="delay">21</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_16" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_modem"/>
+        <field name="partner_id" ref="v_chip_hk"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">11.9</field>
+        <field name="delay">18</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_17" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_modem"/>
+        <field name="partner_id" ref="v_chip_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">1290</field>
+        <field name="delay">7</field>
+        <field name="min_qty">10</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_18" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb"/>
+        <field name="partner_id" ref="v_pcb_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">32</field>
+        <field name="delay">24</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_19" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb"/>
+        <field name="partner_id" ref="v_pcb_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">560</field>
+        <field name="delay">12</field>
+        <field name="min_qty">25</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_20" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb_edge"/>
+        <field name="partner_id" ref="v_pcb_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">92</field>
+        <field name="delay">24</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_21" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb_edge"/>
+        <field name="partner_id" ref="v_pcb_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">1580</field>
+        <field name="delay">12</field>
+        <field name="min_qty">10</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_22" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb_pro"/>
+        <field name="partner_id" ref="v_pcb_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">48</field>
+        <field name="delay">24</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_23" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb_pro"/>
+        <field name="partner_id" ref="v_pcb_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">840</field>
+        <field name="delay">12</field>
+        <field name="min_qty">10</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_24" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb_mini"/>
+        <field name="partner_id" ref="v_pcb_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">21</field>
+        <field name="delay">24</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_25" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb_mini"/>
+        <field name="partner_id" ref="v_pcb_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">370</field>
+        <field name="delay">12</field>
+        <field name="min_qty">25</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_26" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb_node"/>
+        <field name="partner_id" ref="v_pcb_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">18</field>
+        <field name="delay">24</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">15</field>
+        <field name="vt_freight_pct">3</field>
+    </record>
+    <record id="si_27" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcb_node"/>
+        <field name="partner_id" ref="v_pcb_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">315</field>
+        <field name="delay">12</field>
+        <field name="min_qty">25</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_28" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_hous"/>
+        <field name="partner_id" ref="v_mech_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">650</field>
+        <field name="delay">8</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_29" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_hous"/>
+        <field name="partner_id" ref="v_mech_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">38</field>
+        <field name="delay">25</field>
+        <field name="min_qty">100</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">4</field>
+    </record>
+    <record id="si_30" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_psu"/>
+        <field name="partner_id" ref="v_pcs_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">1450</field>
+        <field name="delay">10</field>
+        <field name="min_qty">20</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_31" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_psu"/>
+        <field name="partner_id" ref="v_pcs_cn"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">16.2</field>
+        <field name="delay">30</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">4</field>
+    </record>
+    <record id="si_32" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_busbar"/>
+        <field name="partner_id" ref="v_mech_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">1900</field>
+        <field name="delay">8</field>
+        <field name="min_qty">10</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_33" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_busbar"/>
+        <field name="partner_id" ref="v_mech_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">118</field>
+        <field name="delay">25</field>
+        <field name="min_qty">50</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">4</field>
+    </record>
+    <record id="si_34" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcs"/>
+        <field name="partner_id" ref="v_pcs_cn"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">1900</field>
+        <field name="delay">45</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">4</field>
+    </record>
+    <record id="si_35" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcs"/>
+        <field name="partner_id" ref="v_pcs_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">185000</field>
+        <field name="delay">30</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_36" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_cool"/>
+        <field name="partner_id" ref="v_pcs_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">96000</field>
+        <field name="delay">25</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_37" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_cool"/>
+        <field name="partner_id" ref="v_pcs_cn"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="price">1030</field>
+        <field name="delay">40</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">4</field>
+    </record>
+    <record id="si_38" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_encl"/>
+        <field name="partner_id" ref="v_mech_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">142000</field>
+        <field name="delay">20</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_39" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_encl"/>
+        <field name="partner_id" ref="v_mech_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">9800</field>
+        <field name="delay">35</field>
+        <field name="min_qty">2</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">5</field>
+    </record>
+    <record id="si_40" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_fire"/>
+        <field name="partner_id" ref="v_mech_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">38000</field>
+        <field name="delay">14</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_41" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_fire"/>
+        <field name="partner_id" ref="v_mech_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">2500</field>
+        <field name="delay">30</field>
+        <field name="min_qty">2</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">4</field>
+    </record>
+    <record id="si_42" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_harn"/>
+        <field name="partner_id" ref="v_mech_in"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">27500</field>
+        <field name="delay">12</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">1</field>
+    </record>
+    <record id="si_43" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_harn"/>
+        <field name="partner_id" ref="v_mech_cn"/>
+        <field name="currency_id" ref="base.CNY"/>
+        <field name="price">1900</field>
+        <field name="delay">28</field>
+        <field name="min_qty">2</field>
+        <field name="vt_duty_pct">20</field>
+        <field name="vt_freight_pct">4</field>
+    </record>
+    <record id="si_44" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcba"/>
+        <field name="partner_id" ref="v_sub"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">1250</field>
+        <field name="delay">14</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">0</field>
+    </record>
+    <record id="si_45" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcba_edge"/>
+        <field name="partner_id" ref="v_sub"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">3400</field>
+        <field name="delay">16</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">0</field>
+    </record>
+    <record id="si_46" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcba_pro"/>
+        <field name="partner_id" ref="v_sub"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">1900</field>
+        <field name="delay">14</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">0</field>
+    </record>
+    <record id="si_47" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcba_mini"/>
+        <field name="partner_id" ref="v_sub"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">980</field>
+        <field name="delay">12</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">0</field>
+    </record>
+    <record id="si_48" model="product.supplierinfo">
+        <field name="product_tmpl_id" ref="p_pcba_node"/>
+        <field name="partner_id" ref="v_sub"/>
+        <field name="currency_id" ref="base.INR"/>
+        <field name="price">720</field>
+        <field name="delay">12</field>
+        <field name="min_qty">1</field>
+        <field name="vt_duty_pct">0</field>
+        <field name="vt_freight_pct">0</field>
+    </record>
+    <record id="wc_mod" model="mrp.workcenter">
+        <field name="name">Module Assembly Line</field>
+        <field name="time_efficiency">100</field>
+        <field name="default_capacity">1</field>
+    </record>
+    <record id="wc_rack" model="mrp.workcenter">
+        <field name="name">Rack Integration Bay</field>
+        <field name="time_efficiency">100</field>
+        <field name="default_capacity">1</field>
+    </record>
+    <record id="wc_ins" model="mrp.workcenter">
+        <field name="name">Insulation Test Bench</field>
+        <field name="time_efficiency">100</field>
+        <field name="default_capacity">1</field>
+    </record>
+    <record id="wc_burn" model="mrp.workcenter">
+        <field name="name">Burn-in Chamber</field>
+        <field name="time_efficiency">100</field>
+        <field name="default_capacity">2</field>
+    </record>
+    <record id="wc_eol" model="mrp.workcenter">
+        <field name="name">EOL Test Station</field>
+        <field name="time_efficiency">100</field>
+        <field name="default_capacity">1</field>
+    </record>
+    <record id="bom_pcba" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_pcba"/>
+        <field name="product_qty">1</field>
+        <field name="type">subcontract</field>
+        <field name="subcontractor_ids" eval="[(6, 0, [ref('v_sub')])]"/>
+    </record>
+    <record id="bom_pcba_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba"/>
+        <field name="product_id" search="[('default_code', '=', 'PCB-BMS-6L')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-MCU32')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-MON16')]"/>
+        <field name="product_qty">4</field>
+    </record>
+    <record id="bom_pcba_l3" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-CAN485')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_edge" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_pcba_edge"/>
+        <field name="product_qty">1</field>
+        <field name="type">subcontract</field>
+        <field name="subcontractor_ids" eval="[(6, 0, [ref('v_sub')])]"/>
+    </record>
+    <record id="bom_pcba_edge_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_edge"/>
+        <field name="product_id" search="[('default_code', '=', 'PCB-EDGE-8L')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_edge_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_edge"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-SOC-AI')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_edge_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_edge"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-MCU32')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_edge_l3" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_edge"/>
+        <field name="product_id" search="[('default_code', '=', 'MOD-4G')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_edge_l4" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_edge"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-CAN485')]"/>
+        <field name="product_qty">2</field>
+    </record>
+    <record id="bom_pcba_pro" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_pcba_pro"/>
+        <field name="product_qty">1</field>
+        <field name="type">subcontract</field>
+        <field name="subcontractor_ids" eval="[(6, 0, [ref('v_sub')])]"/>
+    </record>
+    <record id="bom_pcba_pro_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_pro"/>
+        <field name="product_id" search="[('default_code', '=', 'PCB-PRO-6L')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_pro_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_pro"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-MCU32')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_pro_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_pro"/>
+        <field name="product_id" search="[('default_code', '=', 'MOD-4G')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_pro_l3" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_pro"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-CAN485')]"/>
+        <field name="product_qty">2</field>
+    </record>
+    <record id="bom_pcba_mini" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_pcba_mini"/>
+        <field name="product_qty">1</field>
+        <field name="type">subcontract</field>
+        <field name="subcontractor_ids" eval="[(6, 0, [ref('v_sub')])]"/>
+    </record>
+    <record id="bom_pcba_mini_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_mini"/>
+        <field name="product_id" search="[('default_code', '=', 'PCB-MINI-4L')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_mini_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_mini"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-MCU32')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_mini_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_mini"/>
+        <field name="product_id" search="[('default_code', '=', 'MOD-4G')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_mini_l3" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_mini"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-CAN485')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_node" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_pcba_node"/>
+        <field name="product_qty">1</field>
+        <field name="type">subcontract</field>
+        <field name="subcontractor_ids" eval="[(6, 0, [ref('v_sub')])]"/>
+    </record>
+    <record id="bom_pcba_node_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_node"/>
+        <field name="product_id" search="[('default_code', '=', 'PCB-NODE-4L')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_node_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_node"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-MCU32')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_pcba_node_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_pcba_node"/>
+        <field name="product_id" search="[('default_code', '=', 'IC-CAN485')]"/>
+        <field name="product_qty">2</field>
+    </record>
+    <record id="bom_ctl_edge" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_ctl_edge"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+    </record>
+    <record id="bom_ctl_edge_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_edge"/>
+        <field name="product_id" search="[('default_code', '=', 'PCBA-EDGE')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_edge_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_edge"/>
+        <field name="product_id" search="[('default_code', '=', 'HOUS-DIN')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_edge_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_edge"/>
+        <field name="product_id" search="[('default_code', '=', 'PSU-24V')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_edge_op0" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_ctl_edge"/>
+        <field name="name">Boxing, burn-in &amp; firmware flash</field>
+        <field name="workcenter_id" ref="wc_eol"/>
+        <field name="time_cycle_manual">40</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="bom_ctl_pro" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_ctl_pro"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+    </record>
+    <record id="bom_ctl_pro_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_pro"/>
+        <field name="product_id" search="[('default_code', '=', 'PCBA-PRO')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_pro_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_pro"/>
+        <field name="product_id" search="[('default_code', '=', 'HOUS-DIN')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_pro_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_pro"/>
+        <field name="product_id" search="[('default_code', '=', 'PSU-24V')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_pro_op0" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_ctl_pro"/>
+        <field name="name">Boxing, burn-in &amp; firmware flash</field>
+        <field name="workcenter_id" ref="wc_eol"/>
+        <field name="time_cycle_manual">35</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="bom_ctl_mini" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_ctl_mini"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+    </record>
+    <record id="bom_ctl_mini_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_mini"/>
+        <field name="product_id" search="[('default_code', '=', 'PCBA-MINI')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_mini_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_mini"/>
+        <field name="product_id" search="[('default_code', '=', 'HOUS-DIN')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_mini_op0" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_ctl_mini"/>
+        <field name="name">Boxing &amp; firmware flash</field>
+        <field name="workcenter_id" ref="wc_eol"/>
+        <field name="time_cycle_manual">20</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="bom_ctl_node" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_ctl_node"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+    </record>
+    <record id="bom_ctl_node_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_node"/>
+        <field name="product_id" search="[('default_code', '=', 'PCBA-NODE')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_node_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_ctl_node"/>
+        <field name="product_id" search="[('default_code', '=', 'HOUS-DIN')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_ctl_node_op0" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_ctl_node"/>
+        <field name="name">Boxing &amp; firmware flash</field>
+        <field name="workcenter_id" ref="wc_eol"/>
+        <field name="time_cycle_manual">15</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="bom_module" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_module"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+    </record>
+    <record id="bom_module_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_module"/>
+        <field name="product_id" search="[('default_code', '=', 'CELL-280')]"/>
+        <field name="product_qty">16</field>
+    </record>
+    <record id="bom_module_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_module"/>
+        <field name="product_id" search="[('default_code', '=', 'KIT-BUSBAR')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_module_op0" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_module"/>
+        <field name="name">Cell stacking &amp; welding</field>
+        <field name="workcenter_id" ref="wc_mod"/>
+        <field name="time_cycle_manual">45</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="bom_c100" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_c100"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+    </record>
+    <record id="bom_c100_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'MOD-143')]"/>
+        <field name="product_qty">7</field>
+    </record>
+    <record id="bom_c100_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'PCBA-BMS')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c100_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'GL-PRO')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c100_l3" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'GL-NODE')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c100_l4" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'PCS-50')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c100_l5" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'COOL-10')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c100_l6" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'ENCL-IP55')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c100_l7" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'KIT-FIRE')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c100_l8" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="product_id" search="[('default_code', '=', 'KIT-HARN')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c100_op0" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="name">Rack integration &amp; wiring</field>
+        <field name="workcenter_id" ref="wc_rack"/>
+        <field name="time_cycle_manual">120</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="bom_c100_op1" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="name">Insulation test</field>
+        <field name="workcenter_id" ref="wc_ins"/>
+        <field name="time_cycle_manual">30</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="bom_c100_op2" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="name">Burn-in</field>
+        <field name="workcenter_id" ref="wc_burn"/>
+        <field name="time_cycle_manual">480</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="bom_c100_op3" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c100"/>
+        <field name="name">EOL test &amp; sign-off</field>
+        <field name="workcenter_id" ref="wc_eol"/>
+        <field name="time_cycle_manual">60</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="bom_c215" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_c215"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+    </record>
+    <record id="bom_c215_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'MOD-143')]"/>
+        <field name="product_qty">15</field>
+    </record>
+    <record id="bom_c215_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'PCBA-BMS')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c215_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'GL-PRO')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c215_l3" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'GL-NODE')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c215_l4" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'PCS-50')]"/>
+        <field name="product_qty">2</field>
+    </record>
+    <record id="bom_c215_l5" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'COOL-10')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c215_l6" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'ENCL-IP55')]"/>
+        <field name="product_qty">2</field>
+    </record>
+    <record id="bom_c215_l7" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'KIT-FIRE')]"/>
+        <field name="product_qty">2</field>
+    </record>
+    <record id="bom_c215_l8" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="product_id" search="[('default_code', '=', 'KIT-HARN')]"/>
+        <field name="product_qty">2</field>
+    </record>
+    <record id="bom_c215_op0" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="name">Rack integration &amp; wiring</field>
+        <field name="workcenter_id" ref="wc_rack"/>
+        <field name="time_cycle_manual">120</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="bom_c215_op1" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="name">Insulation test</field>
+        <field name="workcenter_id" ref="wc_ins"/>
+        <field name="time_cycle_manual">30</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="bom_c215_op2" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="name">Burn-in</field>
+        <field name="workcenter_id" ref="wc_burn"/>
+        <field name="time_cycle_manual">480</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="bom_c215_op3" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c215"/>
+        <field name="name">EOL test &amp; sign-off</field>
+        <field name="workcenter_id" ref="wc_eol"/>
+        <field name="time_cycle_manual">60</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="bom_c500" model="mrp.bom">
+        <field name="product_tmpl_id" ref="p_c500"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+    </record>
+    <record id="bom_c500_l0" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'MOD-143')]"/>
+        <field name="product_qty">35</field>
+    </record>
+    <record id="bom_c500_l1" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'PCBA-BMS')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c500_l2" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'GL-PRO')]"/>
+        <field name="product_qty">1</field>
+    </record>
+    <record id="bom_c500_l3" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'GL-NODE')]"/>
+        <field name="product_qty">3</field>
+    </record>
+    <record id="bom_c500_l4" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'PCS-50')]"/>
+        <field name="product_qty">5</field>
+    </record>
+    <record id="bom_c500_l5" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'COOL-10')]"/>
+        <field name="product_qty">2</field>
+    </record>
+    <record id="bom_c500_l6" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'ENCL-IP55')]"/>
+        <field name="product_qty">4</field>
+    </record>
+    <record id="bom_c500_l7" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'KIT-FIRE')]"/>
+        <field name="product_qty">4</field>
+    </record>
+    <record id="bom_c500_l8" model="mrp.bom.line">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="product_id" search="[('default_code', '=', 'KIT-HARN')]"/>
+        <field name="product_qty">4</field>
+    </record>
+    <record id="bom_c500_op0" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="name">Rack integration &amp; wiring</field>
+        <field name="workcenter_id" ref="wc_rack"/>
+        <field name="time_cycle_manual">120</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="bom_c500_op1" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="name">Insulation test</field>
+        <field name="workcenter_id" ref="wc_ins"/>
+        <field name="time_cycle_manual">30</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="bom_c500_op2" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="name">Burn-in</field>
+        <field name="workcenter_id" ref="wc_burn"/>
+        <field name="time_cycle_manual">480</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="bom_c500_op3" model="mrp.routing.workcenter">
+        <field name="bom_id" ref="bom_c500"/>
+        <field name="name">EOL test &amp; sign-off</field>
+        <field name="workcenter_id" ref="wc_eol"/>
+        <field name="time_cycle_manual">60</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="qp_ins_p_c100" model="quality.point">
+        <field name="title">Insulation resistance (MΩ)</field>
+        <field name="name">Insulation 100</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-100'])]"/>
+        <field name="operation_id" ref="bom_c100_op1"/>
+        <field name="test_type_id" ref="quality_control.test_type_measure"/>
+        <field name="measure_on">operation</field>
+        <field name="norm">500</field>
+        <field name="tolerance_min">500</field>
+        <field name="tolerance_max">5000</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_burn_p_c100" model="quality.point">
+        <field name="title">Burn-in 8h: no cell imbalance / alarm</field>
+        <field name="name">Burn-in 100</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-100'])]"/>
+        <field name="operation_id" ref="bom_c100_op2"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">operation</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_eol_p_c100" model="quality.point">
+        <field name="title">EOL sign-off</field>
+        <field name="name">EOL 100</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-100'])]"/>
+        <field name="operation_id" ref="bom_c100_op3"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">operation</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_ins_p_c215" model="quality.point">
+        <field name="title">Insulation resistance (MΩ)</field>
+        <field name="name">Insulation 215</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-215'])]"/>
+        <field name="operation_id" ref="bom_c215_op1"/>
+        <field name="test_type_id" ref="quality_control.test_type_measure"/>
+        <field name="measure_on">operation</field>
+        <field name="norm">500</field>
+        <field name="tolerance_min">500</field>
+        <field name="tolerance_max">5000</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_burn_p_c215" model="quality.point">
+        <field name="title">Burn-in 8h: no cell imbalance / alarm</field>
+        <field name="name">Burn-in 215</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-215'])]"/>
+        <field name="operation_id" ref="bom_c215_op2"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">operation</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_eol_p_c215" model="quality.point">
+        <field name="title">EOL sign-off</field>
+        <field name="name">EOL 215</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-215'])]"/>
+        <field name="operation_id" ref="bom_c215_op3"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">operation</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_ins_p_c500" model="quality.point">
+        <field name="title">Insulation resistance (MΩ)</field>
+        <field name="name">Insulation 500</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-500'])]"/>
+        <field name="operation_id" ref="bom_c500_op1"/>
+        <field name="test_type_id" ref="quality_control.test_type_measure"/>
+        <field name="measure_on">operation</field>
+        <field name="norm">500</field>
+        <field name="tolerance_min">500</field>
+        <field name="tolerance_max">5000</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_burn_p_c500" model="quality.point">
+        <field name="title">Burn-in 8h: no cell imbalance / alarm</field>
+        <field name="name">Burn-in 500</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-500'])]"/>
+        <field name="operation_id" ref="bom_c500_op2"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">operation</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_eol_p_c500" model="quality.point">
+        <field name="title">EOL sign-off</field>
+        <field name="name">EOL 500</field>
+        <field name="product_ids" search="[('default_code', 'in', ['BESS-500'])]"/>
+        <field name="operation_id" ref="bom_c500_op3"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">operation</field>
+        <field name="picking_type_ids" search="[('code', '=', 'mrp_operation')]"/>
+    </record>
+    <record id="qp_in_cell" model="quality.point">
+        <field name="title">Cell open-circuit voltage (V)</field>
+        <field name="name">Incoming cell voltage</field>
+        <field name="product_ids" search="[('default_code', 'in', ['CELL-280'])]"/>
+        <field name="test_type_id" ref="quality_control.test_type_measure"/>
+        <field name="measure_on">move_line</field>
+        <field name="norm">3.2</field>
+        <field name="tolerance_min">3.15</field>
+        <field name="tolerance_max">3.3</field>
+        <field name="picking_type_ids" search="[('code', '=', 'incoming')]"/>
+    </record>
+    <record id="qp_in_cell_vis" model="quality.point">
+        <field name="title">Cell visual &amp; label check</field>
+        <field name="name">Incoming cell visual</field>
+        <field name="product_ids" search="[('default_code', 'in', ['CELL-280'])]"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">move_line</field>
+        <field name="picking_type_ids" search="[('code', '=', 'incoming')]"/>
+    </record>
+    <record id="qp_in_chip" model="quality.point">
+        <field name="title">Chip marking &amp; package check</field>
+        <field name="name">Incoming chip inspection</field>
+        <field name="product_ids" search="[('default_code', 'in', ['IC-MCU32', 'IC-MON16', 'IC-SOC-AI', 'IC-CAN485', 'MOD-4G'])]"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">move_line</field>
+        <field name="picking_type_ids" search="[('code', '=', 'incoming')]"/>
+    </record>
+    <record id="qp_in_pcb" model="quality.point">
+        <field name="title">Bare PCB dimensional check (mm)</field>
+        <field name="name">Incoming PCB measurement</field>
+        <field name="product_ids" search="[('default_code', 'in', ['PCB-BMS-6L', 'PCB-EDGE-8L', 'PCB-PRO-6L', 'PCB-MINI-4L', 'PCB-NODE-4L'])]"/>
+        <field name="test_type_id" ref="quality_control.test_type_measure"/>
+        <field name="measure_on">move_line</field>
+        <field name="norm">160</field>
+        <field name="tolerance_min">159.8</field>
+        <field name="tolerance_max">160.2</field>
+        <field name="picking_type_ids" search="[('code', '=', 'incoming')]"/>
+    </record>
+    <record id="qp_in_pcba" model="quality.point">
+        <field name="title">PCBA functional test</field>
+        <field name="name">PCBA receipt test</field>
+        <field name="product_ids" search="[('default_code', 'in', ['PCBA-BMS', 'PCBA-EDGE', 'PCBA-PRO', 'PCBA-MINI', 'PCBA-NODE'])]"/>
+        <field name="test_type_id" ref="quality_control.test_type_passfail"/>
+        <field name="measure_on">move_line</field>
+        <field name="picking_type_ids" search="[('code', '=', 'incoming')]"/>
+    </record>
+    <record id="quote_tpl" model="sale.order.template">
+        <field name="name">BESS Capacity Quote (215 kWh)</field>
+        <field name="require_signature">True</field>
+        <field name="require_payment">False</field>
+        <field name="number_of_days">30</field>
+        <field name="note">&lt;p&gt;Prices are in INR and exclude GST. Delivery 3 weeks after advance. Warranty 5 years on the cabinet, 2 years on the BMS board.&lt;/p&gt;</field>
+    </record>
+    <record id="quote_tpl_l0" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="quote_tpl"/>
+        <field name="product_id" search="[('default_code', '=', 'BESS-215')]"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="quote_tpl_o3" model="sale.order.template.option">
+        <field name="sale_order_template_id" ref="quote_tpl"/>
+        <field name="product_id" search="[('default_code', '=', 'EMS-ENT')]"/>
+        <field name="quantity">1</field>
+    </record>
+    <record id="quote_tpl_o0" model="sale.order.template.option">
+        <field name="sale_order_template_id" ref="quote_tpl"/>
+        <field name="product_id" search="[('default_code', '=', 'EMS-CLOUD')]"/>
+        <field name="quantity">1</field>
+    </record>
+    <record id="quote_tpl_o1" model="sale.order.template.option">
+        <field name="sale_order_template_id" ref="quote_tpl"/>
+        <field name="product_id" search="[('default_code', '=', 'AMC-BESS')]"/>
+        <field name="quantity">1</field>
+    </record>
+    <record id="quote_tpl_o2" model="sale.order.template.option">
+        <field name="sale_order_template_id" ref="quote_tpl"/>
+        <field name="product_id" search="[('default_code', '=', 'SVC-INST')]"/>
+        <field name="quantity">1</field>
+    </record>
+    <record id="src_web" model="utm.source">
+        <field name="name">Website</field>
+    </record>
+    <record id="src_channel" model="utm.source">
+        <field name="name">Channel Partner</field>
+    </record>
+    <record id="src_tender" model="utm.source">
+        <field name="name">Tender</field>
+    </record>
+    <record id="src_ref" model="utm.source">
+        <field name="name">Referral</field>
+    </record>
+    <record id="lost_price" model="crm.lost.reason">
+        <field name="name">Price too high</field>
+    </record>
+    <record id="lost_comp" model="crm.lost.reason">
+        <field name="name">Went with a competitor</field>
+    </record>
+    <record id="lost_budget" model="crm.lost.reason">
+        <field name="name">Budget not approved</field>
+    </record>
+    <record id="lost_spec" model="crm.lost.reason">
+        <field name="name">Spec not met</field>
+    </record>
+    <record id="carrier_shiprocket" model="delivery.carrier"><field name="name">Shiprocket</field><field name="delivery_type">fixed</field><field name="fixed_price">18000</field><field name="product_id" ref="delivery.product_product_delivery"/></record>
+    <record id="carrier_delhivery" model="delivery.carrier"><field name="name">Delhivery Freight</field><field name="delivery_type">fixed</field><field name="fixed_price">26000</field><field name="product_id" ref="delivery.product_product_delivery"/></record>
+    <record id="helpdesk.helpdesk_team1" model="helpdesk.team"><field name="name">BESS After-sales</field><field name="use_sla" eval="True"/></record>
+    <record id="sla_critical" model="helpdesk.sla">
+        <field name="name">First response in 24h</field>
+        <field name="team_id" ref="helpdesk.helpdesk_team1"/>
+        <field name="stage_id" ref="helpdesk.stage_in_progress"/>
+        <field name="time">24</field>
+    </record>
+</odoo>

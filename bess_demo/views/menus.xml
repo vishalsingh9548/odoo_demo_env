@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_bess_root" name="Voltrak BESS" web_icon="bess_demo,static/description/icon.png" sequence="5"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_bess_dash" name="Dashboards" parent="menu_bess_root" sequence="1"/>
+    <menuitem id="menu_bess_dash_management" name="Management" parent="menu_bess_dash" action="action_dashboard_management" sequence="1" groups="group_bess_manager"/>
+    <menuitem id="menu_bess_dash_sales" name="Sales &amp; CRM" parent="menu_bess_dash" action="action_dashboard_sales" sequence="2" groups="group_bess_sales"/>
+    <menuitem id="menu_bess_dash_procurement" name="Procurement &amp; Vendors" parent="menu_bess_dash" action="action_dashboard_procurement" sequence="3" groups="group_bess_procurement"/>
+    <menuitem id="menu_bess_dash_stores" name="Stores &amp; Shortage" parent="menu_bess_dash" action="action_dashboard_stores" sequence="4" groups="group_bess_stores"/>
+    <menuitem id="menu_bess_dash_production" name="Production" parent="menu_bess_dash" action="action_dashboard_production" sequence="5" groups="group_bess_production"/>
+    <menuitem id="menu_bess_dash_quality" name="Quality" parent="menu_bess_dash" action="action_dashboard_quality" sequence="6" groups="group_bess_quality"/>
+    <menuitem id="menu_bess_dash_aftersales" name="After-sales &amp; AMC" parent="menu_bess_dash" action="action_dashboard_aftersales" sequence="7" groups="group_bess_aftersales"/>
+    <menuitem id="menu_bess_dash_finance" name="Finance" parent="menu_bess_dash" action="action_dashboard_finance" sequence="8" groups="group_bess_finance"/>
+
+    <menuitem id="menu_bess_trace" name="Traceability" parent="menu_bess_root" sequence="2"/>
+    <menuitem id="menu_bess_trace_serial" name="Traceability by Serial" parent="menu_bess_trace" action="action_vt_trace_dash" sequence="1"/>
+    <menuitem id="menu_bess_trace_lots" name="Serials &amp; Lots" parent="menu_bess_trace" action="stock.action_production_lot_form" sequence="2"/>
+
+    <menuitem id="menu_bess_sourcing" name="Sourcing" parent="menu_bess_root" sequence="3" groups="group_bess_procurement"/>
+    <menuitem id="menu_bess_price_compare" name="Vendor Price Comparison" parent="menu_bess_sourcing" action="action_vendor_price_compare" sequence="1"/>
+    <menuitem id="menu_bess_vendor_quality" name="Vendor Reject Rate" parent="menu_bess_sourcing" action="action_vt_vendor_quality" sequence="2"/>
+
+    <menuitem id="menu_bess_quality" name="Quality Follow-up" parent="menu_bess_root" sequence="4" groups="group_bess_quality"/>
+    <menuitem id="menu_bess_corrective" name="Corrective Actions" parent="menu_bess_quality" action="action_vt_corrective_action" sequence="1"/>
+
+    <menuitem id="menu_bess_aftersales" name="After-sales" parent="menu_bess_root" sequence="5" groups="group_bess_aftersales"/>
+    <menuitem id="menu_vt_amc_contract" name="AMC Contracts" parent="menu_bess_aftersales" action="action_vt_amc_contract" sequence="1"/>
+    <menuitem id="menu_vt_amc_due" name="AMC Due List (Service Visits)" parent="menu_bess_aftersales" action="action_vt_amc_visits" sequence="2"/>
+    <menuitem id="menu_vt_amc_checklist" name="Service Checklists" parent="menu_bess_aftersales" action="action_vt_amc_checklist" sequence="3"/>
+</odoo>

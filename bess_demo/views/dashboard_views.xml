@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One screen per role. They all use the same generic dashboard screen. -->
+    <record id="action_dashboard_management" model="ir.actions.client">
+        <field name="name">Management Dashboard</field><field name="tag">vt_dashboard</field>
+        <field name="target">current</field><field name="params" eval="{'stage': 'management'}"/>
+    </record>
+    <record id="action_dashboard_sales" model="ir.actions.client">
+        <field name="name">Sales &amp; CRM Dashboard</field><field name="tag">vt_dashboard</field>
+        <field name="target">current</field><field name="params" eval="{'stage': 'sales'}"/>
+    </record>
+    <record id="action_dashboard_procurement" model="ir.actions.client">
+        <field name="name">Procurement &amp; Vendors Dashboard</field><field name="tag">vt_dashboard</field>
+        <field name="target">current</field><field name="params" eval="{'stage': 'procurement'}"/>
+    </record>
+    <record id="action_dashboard_stores" model="ir.actions.client">
+        <field name="name">Stores &amp; Shortage Dashboard</field><field name="tag">vt_dashboard</field>
+        <field name="target">current</field><field name="params" eval="{'stage': 'stores'}"/>
+    </record>
+    <record id="action_dashboard_production" model="ir.actions.client">
+        <field name="name">Production Dashboard</field><field name="tag">vt_dashboard</field>
+        <field name="target">current</field><field name="params" eval="{'stage': 'production'}"/>
+    </record>
+    <record id="action_dashboard_quality" model="ir.actions.client">
+        <field name="name">Quality Dashboard</field><field name="tag">vt_dashboard</field>
+        <field name="target">current</field><field name="params" eval="{'stage': 'quality'}"/>
+    </record>
+    <record id="action_dashboard_aftersales" model="ir.actions.client">
+        <field name="name">After-sales &amp; AMC Dashboard</field><field name="tag">vt_dashboard</field>
+        <field name="target">current</field><field name="params" eval="{'stage': 'aftersales'}"/>
+    </record>
+    <record id="action_dashboard_finance" model="ir.actions.client">
+        <field name="name">Finance Dashboard</field><field name="tag">vt_dashboard</field>
+        <field name="target">current</field><field name="params" eval="{'stage': 'finance'}"/>
+    </record>
+    <record id="action_vt_trace_dash" model="ir.actions.client">
+        <field name="name">Traceability by Serial</field>
+        <field name="tag">bess_demo.trace</field>
+    </record>
+</odoo>

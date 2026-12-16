@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="vt_checklist_bess" model="vt.amc.checklist">
+        <field name="name">BESS Cabinet – Service Checklist</field>
+    </record>
+    <record id="vt_chk_1" model="vt.amc.checklist.item"><field name="checklist_id" ref="vt_checklist_bess"/><field name="sequence">1</field><field name="name">Battery module voltage balance</field><field name="expected">Cell delta within 30 mV</field></record>
+    <record id="vt_chk_2" model="vt.amc.checklist.item"><field name="checklist_id" ref="vt_checklist_bess"/><field name="sequence">2</field><field name="name">BMS board status and firmware version</field><field name="expected">No active alarms, latest firmware</field></record>
+    <record id="vt_chk_3" model="vt.amc.checklist.item"><field name="checklist_id" ref="vt_checklist_bess"/><field name="sequence">3</field><field name="name">Liquid cooling – coolant level and pump</field><field name="expected">Level normal, no leak</field></record>
+    <record id="vt_chk_4" model="vt.amc.checklist.item"><field name="checklist_id" ref="vt_checklist_bess"/><field name="sequence">4</field><field name="name">Fire suppression kit pressure and expiry</field><field name="expected">In green zone, not expired</field></record>
+    <record id="vt_chk_5" model="vt.amc.checklist.item"><field name="checklist_id" ref="vt_checklist_bess"/><field name="sequence">5</field><field name="name">DC / AC terminals torque and thermal scan</field><field name="expected">No hot spots, terminals tight</field></record>
+    <record id="vt_chk_6" model="vt.amc.checklist.item"><field name="checklist_id" ref="vt_checklist_bess"/><field name="sequence">6</field><field name="name">Cabinet enclosure seals and earthing</field><field name="expected">IP55 seals intact, earth continuity OK</field></record>
+</odoo>

@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vt_design_file,vt.design.file,model_vt_design_file,base.group_user,1,1,1,1
+access_vt_corrective_action,vt.corrective.action,model_vt_corrective_action,base.group_user,1,1,1,0
+access_vt_corrective_action_q,vt.corrective.action quality,model_vt_corrective_action,group_bess_quality,1,1,1,1
+access_vt_vendor_quality,vt.vendor.quality,model_vt_vendor_quality,base.group_user,1,0,0,0
+access_vt_serial_trace,vt.serial.trace,model_vt_serial_trace,base.group_user,1,1,1,1
+access_vt_shortage_wizard,vt.shortage.wizard,model_vt_shortage_wizard,base.group_user,1,1,1,1
+access_vt_shortage_line,vt.shortage.line,model_vt_shortage_line,base.group_user,1,1,1,1
+access_vt_bom_import,vt.bom.import,model_vt_bom_import,base.group_user,1,1,1,1
+access_vt_amc_checklist,vt.amc.checklist,model_vt_amc_checklist,base.group_user,1,0,0,0
+access_vt_amc_checklist_a,vt.amc.checklist aftersales,model_vt_amc_checklist,group_bess_aftersales,1,1,1,1
+access_vt_amc_checklist_item,vt.amc.checklist.item,model_vt_amc_checklist_item,base.group_user,1,0,0,0
+access_vt_amc_checklist_item_a,vt.amc.checklist.item aftersales,model_vt_amc_checklist_item,group_bess_aftersales,1,1,1,1
+access_vt_amc_contract,vt.amc.contract,model_vt_amc_contract,base.group_user,1,0,0,0
+access_vt_amc_contract_a,vt.amc.contract aftersales,model_vt_amc_contract,group_bess_aftersales,1,1,1,1
+access_vt_amc_line,vt.amc.line,model_vt_amc_line,base.group_user,1,0,0,0
+access_vt_amc_line_a,vt.amc.line aftersales,model_vt_amc_line,group_bess_aftersales,1,1,1,1

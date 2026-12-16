@@ -1,0 +1,189 @@
+# Voltrak BESS Demo: implementation log
+
+Plain-language record of what was built, why, and what it changes. Updated with every change.
+
+**Where it runs:** database `bess_demo`, config `/home/csl/Desktop/odoo_18/voltrak_bess.conf`, web port **8811**.
+**Start command:** `PYTHONPATH=/home/csl/Desktop/odoo_18/myenv_18/lib/python3.12/site-packages /usr/bin/python3.12 odoo/odoo-bin -c voltrak_bess.conf`
+(The old virtualenv's Python link broke after an OS upgrade, so Python 3.12 is called directly. The venv itself was not touched.)
+
+---
+
+## 1. What this module is
+
+One module, `bess_demo`, laid out like `advance_manufacturing`. It turns standard Odoo 18 Enterprise into the "enquiry to AMC" journey for a battery-storage (BESS) maker like Voltrak. **Rule used:** if standard Odoo already does it, it is just configured. Custom code is written only where a button, screen or rule does not exist in standard Odoo.
+
+**Product names.** Voltrak sells the *Tracklink* controller family (Edge, Pro, Mini, Node) and *EMS Cloud / Enterprise* software. To avoid using their exact names, the demo uses look-alike names: **Gridlink Edge / Pro / Mini / Node** controllers and **Gridmind EMS Cloud / Enterprise** software. They are the boards Voltrak has made by a third-party factory, so they drive the PCB-subcontracting story. All vendors, customers and prices are fictional.
+
+## 2. The 12 steps from the process-flow picture: how each is covered
+
+| # | Step | Standard Odoo (configured) | Custom code in this module |
+|---|---|---|---|
+| 01 | Lead & inquiry | CRM, pipeline stages, sources, lost reasons, activities, lead to quote | none needed |
+| 02 | Capacity quote | Three cabinets (100/215/500 kWh), quote template with optional EMS software, AMC, installation, online e-sign, margin shown (sale_margin) | `kWh` capacity and warranty fields on the product |
+| 03 | BOM & design files | Multi-level BOMs, PLM / ECO | **Import BOM from Excel** button; **Design & Manufacturing Files** tab (Gerber, firmware, BOM sheet) |
+| 04 | Stock check & shortage | Forecast on hand / incoming / demand | **Stock Check & Shortage** button on the quote: explodes every BOM level, shows what is short and the date we can promise, **Raise RFQ** in one click |
+| 05 | RFQ & vendor compare | Purchase, alternatives compare, double approval above INR 5 lakh | RFQ goes to up to 3 vendors and is linked as alternatives; **landed cost** (price + duty + freight in INR) and **best-rate** flag on every vendor price; Vendor Price Comparison screen |
+| 06 | PCB subcontracting | Subcontract BOMs, components sent to the assembler (Pragati EMS) | none needed |
+| 07 | Incoming QC | Quality points on receipts, one check per lot (chips, cells, PCBs, PCBA) | **Auto-quarantine** of a failed lot + task for the QC owner; **Vendor Reject Rate** report |
+| 08 | Assembly & EOL | Work centers, operations, insulation / burn-in / EOL sign-off checks, serial per cabinet | none needed |
+| 09 | Delivery with serials | Delivery orders with serials, Shiprocket / Delhivery carriers | Delivery date and customer stamped on the serial automatically |
+| 10 | GST invoice & payment | Indian GST chart, CGST/SGST/IGST, e-invoice and e-way bill (set up; the GST portal link needs real credentials), INR/USD/CNY | none needed |
+| 11 | Returns, warranty & AMC | Helpdesk with SLA, Repair, Subscriptions for EMS software and AMC | **Warranty from the serial number** (start = delivery date), failed-part field on tickets |
+| 12 | Trace back & improve | ECO in PLM | **Traceability by Serial** screen; **Corrective Action** raised automatically when a part fails twice (in QC or in the field); **Raise ECO** button on tickets and corrective actions |
+
+## 3. The eight dashboards (menu: Voltrak BESS > Dashboards)
+
+Same visual design as the Commissioning dashboard (KPI tiles, clickable charts, an attention table, light/dark aware, auto-refresh). Every tile and bar opens the exact records it counted. No hooks and no extra JavaScript per dashboard: one shared screen, one small Python method per role.
+
+Management, Sales & CRM, Procurement & Vendors, Stores & Shortage, Production, Quality, After-sales & AMC, Finance. Each is visible only to its role group (Settings > Users > Voltrak BESS); the admin has Management, which sees all.
+
+## 4. Change history
+
+### Step 1: environment (2026-12-16)
+- **Did:** created the folder, config file, empty database and port 8811.
+- **Why:** build and test away from every existing database.
+- **Impact:** nothing existing was touched.
+
+### Step 2: standard apps installed
+- **Did:** installed CRM, Sales (margin, subscriptions, e-sign), Inventory, Manufacturing (PLM, subcontracting, work orders), Quality, Purchase (alternatives), Helpdesk, Repair, Delivery (Shiprocket), Accounting, India GST + e-invoice + e-way bill.
+- **Why:** the process flow is "standard Odoo Enterprise, configured".
+- **Impact:** about 190 modules in `bess_demo` only.
+
+### Step 3: custom code (`models/`, `wizard/`, `views/`, `security/`)
+- `stock_lot.py`, `stock_picking.py`: vendor, receipt date, customer, delivery date, warranty end and status, quarantine flag on every serial / lot, filled automatically when receipts and deliveries are validated. *Impact:* serial numbers now carry their own history.
+- `quality.py`, `corrective_action.py`: a failed check quarantines the lot, tasks the QC owner, and if the same part fails twice in 90 days opens a Corrective Action with a **Raise ECO** button. *Impact:* quality problems reach engineering without anyone remembering to tell them.
+- `helpdesk.py`: failed part, warranty status, repeat-failure flag, Raise ECO button on tickets.
+- `supplier_price.py`: duty %, freight %, landed cost in INR, best-rate flag. `vendor_quality_report.py`: reject rate per vendor.
+- `bom.py`, `wizard/bom_import.py`: design files tab and Excel BOM import (column A = code or name, B = quantity; missing items are reported, not silently dropped).
+- `sale_order.py`, `wizard/shortage.py`: Stock Check & Shortage, promise date, RFQ to up to 3 vendors.
+- `wizard/serial_trace.py`: Traceability by Serial. Type a finished-cabinet serial to see parts, chip lots, PCB batches, vendors, QC results, assembly tests, delivery, invoice, tickets. Type a chip lot to see every cabinet and customer it went into.
+- `dashboard_base.py`, `dashboard.py`, `static/`: the eight dashboards.
+- `security/`: eight role groups. *Impact:* role-based menus.
+- **Tested:** module installs cleanly; all 8 dashboards return data on an empty database; the shortage wizard exploded 3 BOM levels into 16 lines and raised 12 comparison RFQs; the trace screen opens. The dashboard *screens* still need an eyes-on check in the browser once data is seeded.
+
+### Step 4: configuration data (`data/config_data.xml`, generated)
+- Products: 3 cabinets, 4 Gridlink controllers, 5 controller boards (PCBA), 11 chips / cells / bare PCBs, 8 mechanical parts, 2 EMS software plans, AMC, installation. Serial or lot tracking on the right items.
+- 13 fictional vendors (China, Hong Kong, India) with USD / CNY / INR prices, lead times, duty and freight; 4 fictional customers.
+- BOMs: cabinet > rack modules > cells; boards as **subcontract BOMs**; controllers > board + housing + power supply. Work centers and operations; insulation, burn-in and EOL checks on the cabinet operations; incoming checks on every receipt.
+- Quote template, subscription plans, CRM sources and lost reasons, Shiprocket and Delhivery carriers, helpdesk team and 24h SLA.
+- *Why:* gives the demo a believable catalogue before any transaction exists. *Impact:* configuration only, no sales, purchases or stock.
+
+### Step 5: company setup (`seed/01_company_setup.py`, run once)
+- Company renamed "Voltrak EMS (Demo)", India / Uttar Pradesh, INR, Indian GST chart (104 accounts), sample GSTIN, USD and CNY rates (1 USD = INR 90, 1 CNY = INR 12.4), PO approval above INR 5,00,000, lots / work orders / multi-location switched on, plant renamed "Greater Noida Plant".
+- *Impact:* only the demo database. Costs are now compared in INR.
+
+### Not done yet (waiting for approval)
+- **Demo transactions (seed).** Leads, quotes, orders, RFQs, receipts, QC results, builds, deliveries, invoices, tickets. A data sheet will be shown first.
+
+## Step 6 – Traceability dashboard (same look as the Advance Drone trace screen)
+
+**What we did:** Replaced the plain "Traceability by Serial" form with a full dashboard screen. You type a serial or lot number (suggestions appear as you type) and see: an identity card (status, customer, delivery date, warranty, quarantine and open-ticket badges), tabs for "Parts inside" (vendor, PO, received date, QC result – click a row to trace that part) and "Used in cabinets / boards", a newest-first life timeline (received, built, consumed, QC pass/fail, delivered, invoiced, tickets, corrective actions), and cards for Sales & finance, Quality & vendor, After-sales & warranty. Every line opens the real record.
+**Files:** `models/trace.py`, `static/src/js/vt_trace.js`, `static/src/xml/vt_trace.xml`, `static/src/scss/vt_trace.scss`, one client action in `views/dashboard_views.xml`, manifest assets.
+**Why:** You asked for a traceability dashboard like the one in advance_drone, so a customer can see "which box went to which client" and "which chip batch is inside" in one screen.
+**Impact:** The menu item *Voltrak BESS → Traceability → Traceability by Serial* and the "Trace this serial" button on a serial/lot now open this screen. The old form (`vt.serial.trace`) is still in the module but no longer in the menu. Checked on an empty database only; it needs the demo data to show a real story.
+
+## Step 7 – Demo data seeded (Jul – Dec 2026)
+
+**What we did:** Ran `seed/02_demo_data.py` (no hooks; separate script) on database `bess_demo`. It uses the normal Odoo flows with a moving clock, so six months of history exist: 25 CRM opportunities (6 won, 6 lost), 11 confirmed orders + 2 open quotes + 1 cancelled, 28 purchase orders (cell RFQ comparison across 3 vendors, INR/USD/CNY, approvals, one late import, one awaiting approval), receipts with incoming QC (8 failures; rejected lots returned to the vendor or moved to a Quarantine shelf), PCBA boards from the contract assembler with chip lots inside, ~80 rack modules, 8 cabinet builds with insulation/burn-in/EOL tests (one on the floor with a failed insulation test), deliveries by Shiprocket/Delhivery, GST and USD invoices with part payments and an overdue balance, vendor bills, 5 EMS/AMC subscriptions, 9 helpdesk tickets (one SLA breach), 4 corrective actions and a BMS-board ECO, a 500 kWh shortage check that raised RFQs.
+**Also fixed:** subscription prices were stored in USD (90x too high) – now INR (set in `01_company_setup.py`); helpdesk SLAs now exist for every priority; failed-check lot lookup also reads the move line.
+**Why:** The dashboards and the Traceability screen need real history to be shown to the client.
+**Impact:** All 8 dashboards return numbers (e.g. MRR ₹1.04 lakh, receivable ₹1.27 cr, overdue ₹83 lakh). Try serials BESS215-26-0001 or BESS100-26-0001 on the Traceability screen. Run the seed only once; a pre-seed copy of the database is `bess_demo_pre_seed`.
+
+## Step 8: Fix – "Stock Check & Shortage" button crashed
+- **What:** The shortage screen threw an error when opened from a quotation.
+- **Why:** The list sorts by "shortage", but that number was only calculated on screen, not saved, so the database could not sort by it.
+- **Fix:** The shortage number and status are now saved with each line (`wizard/shortage.py`).
+- **Impact:** The button opens normally; the most-short parts show first. Needs a module upgrade (no data lost).
+
+## Step 9: Customer order now links to its RFQs and Purchase Orders
+- **What:** Two new buttons on the sales order: **RFQs** (quotes still being compared) and **Purchase Orders** (confirmed buying). Each shows a count and opens the list.
+- **Why:** After "Raise RFQ for shortage" there was no way to get from the customer order to the purchases raised for it.
+- **How:** Each purchase now stores which customer order it was raised for (`vt_sale_order_id`). When an RFQ is confirmed it moves from the RFQs button to the Purchase Orders button by itself.
+- **Impact:** Needs a module upgrade. Existing RFQs P00048/P00049 were linked to S00018 once by their "Source Document".
+
+## Step 10: Confirming a cabinet sale now creates the Manufacturing Order by itself
+- **What:** BESS Cabinet 100/215/500 now use "Make to Order" together with "Manufacture". Confirming the sales order raises a Manufacturing Order, shown on the order's **Manufacturing** button, and the delivery waits for it.
+- **Why:** The process flow says assembly starts from the signed sale. Before, nobody was told to build, and the delivery just sat there.
+- **Scope:** Only the finished cabinets. Circuit boards are bought as a subcontract job from Pragati (step 06 of the flow); the cabinet itself is assembled in-house.
+- **Impact:** Applied to the live DB and to `data/config_data.xml` (for a fresh install). Order S00018 was cancelled and re-confirmed once, so its MO is WH/MO/00115.
+
+## Step 11: Demo cabinet order (WH/MO/00116) could not be finished – parts were already promised elsewhere
+- **What:** "Produce All" said a serial/lot was missing on five parts (battery modules, BMS board, Node controller, power module, cooling unit).
+- **Why:** The stock check counts everything on the shelf, but those parts were already reserved for other open builds (cabinet BESS215-26-0003 and the 500 kWh order). The new order had no free serial-numbered parts, so Odoo reserved "blank" stock.
+- **Fix (data only):** Added serial-numbered top-up stock (lots named `<code>-TOPUP-n`) for the shortfall and re-reserved the order against real lots.
+- **Open point:** The Stock Check & Shortage screen should compare against *free* stock (on hand minus reserved). Not changed yet; awaiting a decision.
+
+## Step 12: Plenty of stock added so a live demo never runs out of parts
+- **What:** Every part used in any bill of materials was topped up in the Greater Noida stock room: serial-numbered parts to at least 60 free (battery modules 120), lot-tracked chips/PCBs/cells to at least 500, plain parts (housings, kits, PSU) to at least 200. Serial parts got real serial numbers (`<code>-STK-nnnn`).
+- **Why:** Other open jobs had reserved the existing stock, so new demo orders hit "supply a Lot/Serial Number" errors.
+- **Impact:** Data only; no code changed. Stock check shows "Available" for several cabinets in a row. Uses the standard cost, so stock value on the dashboards goes up.
+
+## Step 13: Stock Check & Shortage now counts only FREE stock
+- **What:** The check used to count everything on the shelf. It now counts on-hand minus what other jobs (open builds, other deliveries) have already reserved. Stock reserved for the same order is given back, so re-checking a confirmed order stays correct. The column is now called "Free Stock".
+- **Made-in-house parts** (battery modules, boards, cabinets): free stock of the part is used first; only the missing quantity is broken down into the chips/cells/parts to buy. So a shortage always points to something with a vendor to order from.
+- **Impact:** `wizard/shortage.py` only. Needs a restart/upgrade; no data changed.
+
+## Step 14: HSN / SAC codes on the products
+- **What:** Added tax classification codes: cabinets 85076000, Gridlink controllers 85371000, EMS software 997331, AMC 998719, installation 998732.
+- **Why:** The GST invoice showed a yellow warning "Ensure that the HSN/SAC Code consists of 4, 6 or 8 digits", and e-invoice / e-way bill need these codes.
+- **Impact:** New invoices no longer show the warning. Invoices already posted keep it. Codes are demo values; the client's accountant should confirm the real ones.
+
+## Step 15 – Subscription ↔ cabinet order, and ticket ↔ customer order links
+- **What:** (a) A subscription/AMC now has a "Cabinet Order" field (auto-filled with the customer's latest confirmed cabinet sale) and a "Cabinet Order" smart button; the cabinet order shows "Subscriptions / AMC" and "Support Tickets" smart buttons. (b) The helpdesk ticket form now shows Serial No., Cabinet and Customer Order; picking the serial fills cabinet, customer and customer order by itself; a "Sale Order" smart button opens the order. (c) Failed Part is now mandatory and only offers the parts that went into that serial.
+- **Why:** the demo showed no trail from cabinet sale → AMC → support ticket, and the ticket never asked for the serial or failed part.
+- **Impact:** existing subscriptions and tickets were linked in the live DB by script. Nothing else changes.
+
+## Step 16 – Separate AMC smart button
+- **What:** the cabinet order now has one button for software Subscriptions and a separate one for AMC contracts (orders containing the AMC product).
+- **Why:** AMC and software subscriptions are different contracts to the client.
+- **Impact:** view only; no data change.
+
+## Step 17 – Subcontract parts go out automatically (standard Resupply route)
+- **What:** the chips and bare boards used in every subcontract BOM now carry the standard route "Resupply Subcontractor on Order".
+- **Why:** without it, confirming a PO to Pragati did not create the transfer sending parts to Pragati, so there was no Resupply button.
+- **Impact:** confirming a subcontract PO now creates the Resupply transfer by itself and the standard Resupply button appears on the PO.
+
+## Step 18 – Subcontracting button on the sale order
+- **What:** a purchase order now has a "Customer Order" field; a PO to a subcontractor (e.g. PCBA to Pragati) linked to a sale order shows under a new **Subcontracting** smart button on that order, separate from normal RFQs / Purchase Orders.
+- **Why:** so the sale order shows the outsourced work directly, without hunting in Purchase.
+- **Impact:** view and link only; normal RFQs/POs buttons now exclude subcontract orders.
+
+## Step 19 – "Subcontract PCBA" button on the sale order
+- **What:** a confirmed cabinet order has a **Subcontract PCBA** button. It works out which parts of the order are made by a subcontractor (the BMS board etc.), creates the PO to that vendor with the right quantity, links it to the order and opens it.
+- **Why:** so the whole subcontract flow starts from the sale order, with no need to go to Purchase and re-key anything.
+- **Impact:** the PO is a draft RFQ; you still confirm it. It then shows under the order's Subcontracting button.
+
+## Step 20 – Newest boards are used first for the cabinet
+- **What:** the "Sub-assemblies" product category now takes the newest stock first (LIFO) instead of the oldest.
+- **Why:** the boards that just came back from Pragati were being skipped in favour of older top-up stock, so the cabinet's trace did not show the Pragati story and the user had to swap lots by hand.
+- **Impact:** a cabinet build now picks the latest PCBA boards automatically. MO WH/MO/00117 was re-reserved so it uses PCBA-BMS-LIVE-001 and -002.
+
+## Step 21 – "Create AMC" and "Create Subscription" buttons on the sale order
+- **What:** a confirmed cabinet order has **Create AMC** (AMC product, yearly, one per cabinet) and **Create Subscription** (Gridmind EMS Enterprise, yearly, 1 site). Each opens a draft subscription for the same customer, already linked to the cabinet order.
+- **Why:** so after-sales contracts start from the sale order without re-keying customer and product.
+- **Impact:** creates a draft only; confirm it to start the contract. It shows under the order's AMC / Subscriptions buttons.
+
+## Step 22 – "Create Ticket" replaces "Create AMC"; BOM import gets a sample template
+- **What:** (1) the header button **Create AMC** on the sale order is now **Create Ticket**: it opens a new helpdesk ticket with the customer, the order and the cabinet already filled. Contracts are still made with **Create Subscription**, and the AMC / Subscriptions / Support Tickets smart buttons stay. (2) The **Import BOM from Excel** pop-up now has **Download Sample Template**. The sheet has the exact columns the import reads (Component Code | Name | Quantity) with sample rows from the BOM, plus a "How to fill" tab. The import reads the Quantity column by its heading.
+- **Why:** after-sales on a delivered cabinet starts with a support ticket; and users should not guess the Excel layout.
+- **Impact:** the import accepts the same sheet that was downloaded; old two-column sheets still work.
+
+## Step 23 – Fix: "Download Sample Template" asked for a file first
+- **What:** the Excel file is no longer a required field in the import pop-up; the check "please upload a file" now happens only when you click Import.
+- **Why:** clicking Download Sample Template showed "Invalid fields: Excel file" because the pop-up insisted on a file before doing anything.
+- **Impact:** the template downloads straight away; Import still refuses to run without a file.
+
+## Step 24 – AMC Contract with service visits (same as the drone demo)
+- **What:** a real **AMC Contract** (copied from the drone demo, renamed for BESS, nothing depends on that module). The confirmed order has **Create AMC Contract**: the delivered cabinet serials fill **Covered Units**. Per cabinet you set the visit gap (1/3/6/12 months) and a service checklist. **Start & Generate Service Visits** creates a Field Service visit for each due date, with the checklist inside. Menus under Voltrak BESS → After-sales: AMC Contracts, AMC Due List, Service Checklists. A printable checklist PDF and a BESS checklist (battery balance, BMS firmware, cooling, fire kit, torque/thermal scan, enclosure) are included. The visit form has a Unit / Repair tab (serial, failed component, repair notes).
+- **Why:** the earlier "AMC" was only a yearly fee subscription, with no visits or serial coverage.
+- **Impact:** needs the standard Field Service app (industry_fsm), now in the module's depends, so it is installed on upgrade. The old fee subscription button on the order is now labelled **AMC Fee**; the new one is **AMC Contract**. Create Ticket and Create Subscription are unchanged.
+
+## Step 25 – "Create Subscription" button removed from the sale order
+- **What:** the Create Subscription (software) header button and its code are removed.
+- **Why:** the discovery notes never mention subscriptions or a software subscription, so it was not shown in the demo. If asked, Odoo's standard Subscriptions can be shown.
+- **Impact:** Create AMC Contract, Create Ticket and Subcontract PCBA stay. Existing subscriptions and the Subscriptions / AMC Fee smart buttons are unchanged.
+
+## Step 26 – Quarantined boards no longer counted as free stock
+- **What:** the Stock Check & Shortage now counts only the main stock location, and ignores any lot flagged Quarantined. The Quarantine location is left out.
+- **Why:** a quarantined PCBA-BMS board (lot BMS26-0009) was counted as available, so a one-cabinet quote showed "all available" when it should show a shortage.
+- **Impact:** free stock on the quote is now the usable stock only. Nothing else changes.
