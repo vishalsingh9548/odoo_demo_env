@@ -208,3 +208,9 @@ Management, Sales & CRM, Procurement & Vendors, Stores & Shortage, Production, Q
 - **Why:** Long amounts like "₹ 164,250,000.00" were breaking into two lines and the last tile sat alone.
 - **Files:** `static/src/js/vt_dashboard.js` (compactMoney, fullKpi, kpiCols), `static/src/xml/vt_dashboard.xml` (tile markup), `static/src/scss/vt_dashboard.scss` (tile layout). No Python or data change.
 - **Impact:** Look only; clicking a tile still opens its list. Browser needs Ctrl+Shift+R.
+
+## Step 31 – Traceability by Serial screen redesigned (dark identity panel + results)
+- **What:** The Traceability result page now has a dark navy "passport" panel on the left (serial, product, status badges, BOM, built-in MO, customer, delivered, warranty, purchase). Next to it sit the "Life of this serial" timeline and a new "Test results" list (the PASS/FAIL quality checks, each clickable). The Parts-inside / Used-in table is below, full width. The 3 summary cards (Sales & finance, Quality & vendor, After-sales & warranty) stay at the bottom.
+- **Why:** The old identity strip and parts table looked plain; the client should see the serial's identity, its tests and its life at a glance. Chosen as "Option 3" from the 3 design mock-ups.
+- **Files:** `static/src/xml/vt_trace.xml` (layout), `static/src/scss/vt_trace.scss` (styles). No Python, no data change – the test results come from the same timeline data already loaded.
+- **Impact:** Look only. Search, suggestions, row clicks, tabs and links work as before. Browser needs Ctrl+Shift+R.

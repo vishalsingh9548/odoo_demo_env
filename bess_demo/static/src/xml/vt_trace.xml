@@ -31,30 +31,51 @@
 
             <t t-if="state.result and !state.loading">
                 <t t-set="r" t-value="state.result"/>
-                <article class="vtt_card vtt_id">
-                    <div class="vtt_idrow">
-                        <div class="vtt_idname">
-                            <div class="vtt_eyebrow" t-esc="r.lot.kind"/>
-                            <div class="vtt_big click" t-on-click="() => this.open(r.lot.lot_action)" t-esc="r.lot.name"/>
+                <section class="vtt_top">
+                    <aside class="vtt_dark">
+                        <div class="vtt_dk_eyebrow" t-esc="r.lot.kind"/>
+                        <div class="vtt_dk_serial click" t-on-click="() => this.open(r.lot.lot_action)" t-esc="r.lot.name"/>
+                        <div class="vtt_dk_prod" t-esc="r.lot.product"/>
+                        <div class="vtt_dk_badges">
+                            <span t-attf-class="vtt_badge {{r.lot.tone}}" t-esc="r.lot.status"/>
+                            <span t-if="r.lot.delivered" t-attf-class="vtt_badge {{r.lot.warranty_ok ? 'info' : 'bad'}}"><t t-esc="r.lot.warranty_ok ? 'In warranty' : 'Warranty over'"/></span>
+                            <span t-if="r.lot.quarantine" class="vtt_badge bad">Quarantine</span>
+                            <span t-if="r.lot.open_tickets" class="vtt_badge warn"><t t-esc="r.lot.open_tickets"/> open ticket(s)</span>
                         </div>
-                        <span t-attf-class="vtt_badge {{r.lot.tone}}" t-esc="r.lot.status"/>
-                        <span t-if="r.lot.delivered" t-attf-class="vtt_badge {{r.lot.warranty_ok ? 'info' : 'bad'}}"><t t-esc="r.lot.warranty_ok ? 'In warranty' : 'Warranty over'"/></span>
-                        <span t-if="r.lot.quarantine" class="vtt_badge bad">Quarantine</span>
-                        <span t-if="r.lot.open_tickets" class="vtt_badge warn"><t t-esc="r.lot.open_tickets"/> open ticket(s)</span>
+                        <div class="vtt_dk_kv">
+                            <div t-if="r.lot.bom"><span>BOM</span><b t-esc="r.lot.bom"/></div>
+                            <div t-if="r.lot.mo"><span>Built in</span><b class="click" t-on-click="() => this.open(r.lot.mo_action)" t-esc="r.lot.mo"/></div>
+                            <div t-if="r.lot.customer"><span>Customer</span><b class="click" t-on-click="() => this.open(r.lot.customer_action)" t-esc="r.lot.customer"/></div>
+                            <div t-if="r.lot.delivered"><span>Delivered</span><b t-esc="r.lot.delivered"/></div>
+                            <div t-if="r.lot.warranty"><span>Warranty until</span><b t-esc="r.lot.warranty"/></div>
+                            <div t-if="r.lot.receipt"><span>Purchased</span><b t-esc="r.lot.receipt"/></div>
+                        </div>
+                    </aside>
+                    <div class="vtt_side">
+                        <article class="vtt_card vtt_tlcard">
+                            <h3>Life of this serial</h3><div class="vtt_s">Newest first · click an event to open it</div>
+                            <div class="vtt_tl">
+                                <div t-if="!r.timeline.length" class="vtt_empty">No events yet</div>
+                                <div t-foreach="r.timeline" t-as="e" t-key="e_index" t-attf-class="vtt_ev {{e.tone}} {{e.action ? 'click' : ''}}" t-on-click="() => this.open(e.action)">
+                                    <b t-esc="e.title"/><span><t t-esc="e.date"/> <t t-if="e.sub">· <t t-esc="e.sub"/></t></span>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="vtt_card vtt_rescard">
+                            <h3>Test results</h3><div class="vtt_s">Quality checks recorded for this serial</div>
+                            <t t-set="tests" t-value="r.timeline.filter((e) => e.title.startsWith('QC: '))"/>
+                            <div t-if="!tests.length" class="vtt_empty">No quality test recorded.</div>
+                            <div t-foreach="tests" t-as="t" t-key="t_index" t-attf-class="vtt_res {{t.action ? 'click' : ''}}" t-on-click="() => this.open(t.action)">
+                                <span t-attf-class="vtt_dot {{t.tone}}"/>
+                                <div><b t-esc="t.title.slice(4)"/><span t-esc="t.date"/></div>
+                                <span t-attf-class="vtt_badge {{t.tone === 'bad' ? 'bad' : 'ok'}}" t-esc="t.sub"/>
+                            </div>
+                        </article>
                     </div>
-                    <div class="vtt_kv">
-                        <div>Product<b t-esc="r.lot.product"/></div>
-                        <div t-if="r.lot.bom">BOM<b t-esc="r.lot.bom"/></div>
-                        <div t-if="r.lot.mo">Built in<b class="click" t-on-click="() => this.open(r.lot.mo_action)" t-esc="r.lot.mo"/></div>
-                        <div t-if="r.lot.customer">Customer<b class="click" t-on-click="() => this.open(r.lot.customer_action)" t-esc="r.lot.customer"/></div>
-                        <div t-if="r.lot.delivered">Delivered<b t-esc="r.lot.delivered"/></div>
-                        <div t-if="r.lot.warranty">Warranty until<b t-esc="r.lot.warranty"/></div>
-                        <div t-if="r.lot.receipt">Purchased<b t-esc="r.lot.receipt"/></div>
-                    </div>
-                </article>
+                </section>
 
                 <div class="vtt_row">
-                    <article class="vtt_card" style="flex: 7 1 30rem">
+                    <article class="vtt_card" style="flex: 1 1 100%">
                         <div class="vtt_seg">
                             <button t-att-class="tab === 'components' ? 'on' : ''" t-on-click="() => this.setTab('components')">Parts inside (<t t-esc="r.components.length"/>)</button>
                             <button t-att-class="tab === 'used' ? 'on' : ''" t-on-click="() => this.setTab('used')">Used in cabinets / boards (<t t-esc="r.used_in.length"/>)</button>
@@ -88,15 +109,6 @@
                                     </tr>
                                 </tbody>
                             </table>
-                        </div>
-                    </article>
-                    <article class="vtt_card" style="flex: 5 1 22rem">
-                        <h3>Life of this serial</h3><div class="vtt_s">Newest first · click an event to open it</div>
-                        <div class="vtt_tl">
-                            <div t-if="!r.timeline.length" class="vtt_empty">No events yet</div>
-                            <div t-foreach="r.timeline" t-as="e" t-key="e_index" t-attf-class="vtt_ev {{e.tone}} {{e.action ? 'click' : ''}}" t-on-click="() => this.open(e.action)">
-                                <b t-esc="e.title"/><span><t t-esc="e.date"/> <t t-if="e.sub">· <t t-esc="e.sub"/></t></span>
-                            </div>
                         </div>
                     </article>
                 </div>
