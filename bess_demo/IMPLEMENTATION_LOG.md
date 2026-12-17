@@ -187,3 +187,24 @@ Management, Sales & CRM, Procurement & Vendors, Stores & Shortage, Production, Q
 - **What:** the Stock Check & Shortage now counts only the main stock location, and ignores any lot flagged Quarantined. The Quarantine location is left out.
 - **Why:** a quarantined PCBA-BMS board (lot BMS26-0009) was counted as available, so a one-cabinet quote showed "all available" when it should show a shortage.
 - **Impact:** free stock on the quote is now the usable stock only. Nothing else changes.
+
+## Step 27 – Fix: Manufacturing screen error "time zone Asia/Calcutta not recognized"
+- **What:** the users' time zone was changed from "Asia/Calcutta" to "Asia/Kolkata" (same place, newer name) in this database.
+- **Why:** opening Manufacturing (work centers) crashed because the database server only knows the name Asia/Kolkata.
+- **Impact:** no code change. If it ever repeats on another database, set the user's Time Zone (Preferences) to Asia/Kolkata.
+
+## Step 28 – Time-zone code workaround tried, then removed
+- **What:** a small code rule that renamed "Asia/Calcutta" to "Asia/Kolkata" was added and then removed again.
+- **Why:** the real cause was the users' saved time zone in this database (Asia/Calcutta, a name this database server does not know). Step 27 fixes that, so the code is not needed.
+- **Impact:** none. If Manufacturing ever fails again with "time zone Asia/Calcutta not recognized", set the user's Time Zone to Asia/Kolkata.
+
+## Step 29 – Stock of 4 resupply items raised to 500 (data only, no code change)
+- **What:** In GNP/Stock, on-hand of PCB-BMS-6L, IC-MCU32, IC-MON16 and IC-CAN485 set to 500 each (using the existing STK-0001 lots; PCB-BMS-6L = 490 + 10 in lot PCBB-CH-2607). Empty lot-less placeholder quants were removed. Resupply WH/RES/00014 was re-reserved so every line carries a lot.
+- **Why:** The resupply to Pragati failed with "You need to supply a Lot/Serial number" because the chips had no lot-wise stock (earlier reduced for the shortage demo).
+- **Impact:** Validate on the resupply picking now works directly. The Stock Check will no longer show these 3 chips as short until stock is reduced again.
+
+## Step 30 – Dashboard top cards redesigned (Option A, all 8 dashboards)
+- **What:** The KPI tiles at the top of every Voltrak dashboard now have the icon and label on the first row, the big number alone on one line below, then the note. Big money amounts are shown short ("₹ 19.09 Cr", "₹ 1.37 Cr"; M/K for non-rupee currencies); the exact amount shows on hover. Tiles are equal in size and fill each row evenly (7 tiles = 4 + 3, 6 = 3 + 3). The number shrinks with the tile width so it never breaks across lines.
+- **Why:** Long amounts like "₹ 164,250,000.00" were breaking into two lines and the last tile sat alone.
+- **Files:** `static/src/js/vt_dashboard.js` (compactMoney, fullKpi, kpiCols), `static/src/xml/vt_dashboard.xml` (tile markup), `static/src/scss/vt_dashboard.scss` (tile layout). No Python or data change.
+- **Impact:** Look only; clicking a tile still opens its list. Browser needs Ctrl+Shift+R.

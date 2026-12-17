@@ -21,20 +21,21 @@
                     </div>
                 </header>
 
-                <section class="o_vt_sd_kpis">
+                <section class="o_vt_sd_kpis" t-att-style="'--cols:' + kpiCols">
                     <div t-foreach="state.data.kpis" t-as="kpi" t-key="kpi_index"
                          t-attf-class="o_vt_sd_kpi o_vt_sd_tone_#{kpi.tone || 'none'} #{kpi.model ? 'o_vt_sd_click' : ''}"
                          t-att-tabindex="kpi.model ? 0 : -1" t-att-style="'--i:' + kpi_index"
+                         t-att-title="fullKpi(kpi)"
                          t-on-click="() => this.openList(kpi.model, kpi.domain, kpi.label)"
                          t-on-keydown="(ev) => ev.key === 'Enter' &amp;&amp; this.openList(kpi.model, kpi.domain, kpi.label)">
-                        <div class="o_vt_sd_kpi_icon"><i t-attf-class="fa #{kpi.icon}"/></div>
-                        <div class="o_vt_sd_kpi_body">
+                        <div class="o_vt_sd_kpi_top">
+                            <div class="o_vt_sd_kpi_icon"><i t-attf-class="fa #{kpi.icon}"/></div>
                             <div class="o_vt_sd_kpi_label" t-esc="kpi.label"/>
-                            <div class="o_vt_sd_kpi_value">
-                                <t t-esc="formatKpi(kpi, kpi_index)"/><small t-if="kpi.unit" t-esc="kpi.unit"/>
-                            </div>
-                            <div t-if="kpi.sub" t-attf-class="o_vt_sd_kpi_sub o_vt_sd_trend_#{kpi.trend || 'none'}" t-esc="kpi.sub"/>
                         </div>
+                        <div class="o_vt_sd_kpi_value">
+                            <t t-esc="formatKpi(kpi, kpi_index)"/><small t-if="kpi.unit" t-esc="kpi.unit"/>
+                        </div>
+                        <div t-if="kpi.sub" t-attf-class="o_vt_sd_kpi_sub o_vt_sd_trend_#{kpi.trend || 'none'}" t-esc="kpi.sub"/>
                     </div>
                 </section>
 

@@ -74,17 +74,20 @@
         &:hover { background: var(--vt-sd-hover); }
     }
 
-    // ---- KPI tiles: as many per row as fit ----
+    // ---- KPI tiles: equal cards, label on top, the number on ONE line ----
+    // --cols (set by the page) says how many go in a row; a last short row
+    // stretches so there is never a gap. Narrow screens wrap by themselves.
     .o_vt_sd_kpis {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 14em)"}, 1fr));
-        gap: 0.95em;
+        --cols: 4;
+        display: flex; flex-wrap: wrap; gap: 0.95em;
     }
     .o_vt_sd_kpi {
         --tone: var(--vt-sd-accent);
-        display: flex; gap: 0.85em; align-items: center; min-width: 0;
-        padding: 1em 1.1em; border-radius: 1.1em;
-        background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 22%, var(--vt-sd-kpi-base, rgba(255, 255, 255, 0.5))), var(--vt-sd-glass) 75%);
+        flex: 1 1 #{"calc((100% - (var(--cols) - 1) * 0.95em) / var(--cols))"};
+        min-width: 11.5em; container-type: inline-size;
+        display: flex; flex-direction: column; gap: 0.55em; justify-content: space-between;
+        padding: 1.05em 1.2em 1em; border-radius: 1.2em;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 16%, var(--vt-sd-kpi-base, rgba(255, 255, 255, 0.5))), var(--vt-sd-glass) 80%);
         backdrop-filter: blur(20px) saturate(1.7);
         -webkit-backdrop-filter: blur(20px) saturate(1.7);
         border: 1px solid var(--vt-sd-glass-border);
@@ -98,21 +101,24 @@
             box-shadow: 0 10px 26px rgba(100, 112, 180, 0.16); transform: translateY(-2px); outline: none;
         }
     }
+    .o_vt_sd_kpi_top { display: flex; align-items: center; gap: 0.65em; min-width: 0; }
     .o_vt_sd_kpi_icon {
-        flex: none; width: 2.8em; height: 2.8em; border-radius: 0.85em; display: grid; place-items: center;
-        color: var(--tone); font-size: 1.1em;
+        flex: none; width: 2.3em; height: 2.3em; border-radius: 0.75em; display: grid; place-items: center;
+        color: var(--tone); font-size: 0.95em;
         background: color-mix(in srgb, var(--tone) 20%, transparent);
         border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent);
     }
-    .o_vt_sd_kpi_body { min-width: 0; }
-    .o_vt_sd_kpi_label { color: var(--vt-sd-muted); font-size: 0.86em; font-weight: 500; }
+    .o_vt_sd_kpi_label {
+        color: var(--vt-sd-text); font-size: 0.9em; font-weight: 600; min-width: 0;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
     .o_vt_sd_kpi_value {
-        font-size: 1.7em; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums;
-        overflow-wrap: anywhere;
-        small { font-size: 0.5em; color: var(--vt-sd-muted); font-weight: 500; margin-left: 0.3em; }
+        font-size: #{"clamp(1.35em, 11cqi, 2.2em)"}; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+        small { font-size: 0.4em; color: var(--vt-sd-muted); font-weight: 600; margin-left: 0.35em; letter-spacing: 0; }
     }
     .o_vt_sd_kpi_sub {
-        font-size: 0.8em; color: var(--vt-sd-muted);
+        font-size: 0.82em; color: var(--vt-sd-muted);
         &.o_vt_sd_trend_up { color: var(--vt-sd-good-text); font-weight: 600; }
         &.o_vt_sd_trend_down { color: var(--vt-sd-bad-text); font-weight: 600; }
     }
@@ -245,13 +251,12 @@
 @container (max-width: 40em) {
     .o_vt_sd .o_vt_sd_grid { grid-template-columns: minmax(0, 1fr); }
     .o_vt_sd .o_vt_sd_span2, .o_vt_sd .o_vt_sd_span3, .o_vt_sd .o_vt_sd_span4, .o_vt_sd .o_vt_sd_span5, .o_vt_sd .o_vt_sd_span6 { grid-column: auto; }
-    .o_vt_sd .o_vt_sd_kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .o_vt_sd .o_vt_sd_kpi { flex-direction: column; align-items: flex-start; gap: 0.4em; }
-    .o_vt_sd .o_vt_sd_kpi_value { font-size: 1.45em; }
+    .o_vt_sd .o_vt_sd_kpi { flex-basis: calc(50% - 0.5em); min-width: 0; }
+    .o_vt_sd .o_vt_sd_kpi_value { font-size: 1.7em; }
     .o_vt_sd .o_vt_sd_chart { flex-basis: 14em; min-height: 14em; }
 }
 // ---- big screens / projectors: taller charts, larger numbers ----
 @container (min-width: 100em) {
     .o_vt_sd .o_vt_sd_chart { flex-basis: 19em; min-height: 19em; }
-    .o_vt_sd .o_vt_sd_kpi_value { font-size: 1.9em; }
+    .o_vt_sd .o_vt_sd_kpi_value { font-size: 2.4em; }
 }

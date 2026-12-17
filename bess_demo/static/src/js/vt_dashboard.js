@@ -7,6 +7,7 @@ import { useService } from "@web/core/utils/hooks";
 import { loadBundle } from "@web/core/assets";
 import { _t } from "@web/core/l10n/translation";
 import { formatFloat, formatInteger, formatMonetary } from "@web/views/fields/formatters";
+import { currencies } from "@web/core/currency";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 // One colour per meaning, reused by every stage dashboard so Pass / Fail /
@@ -163,12 +164,32 @@ export class VtDashboard extends Component {
     }
 
     // ---- formatting ------------------------------------------------------
+    // Money tiles are printed short so a long amount never breaks across lines:
+    // Indian units for rupees (Cr = crore, L = lakh), M / K for any other currency.
+    // The exact amount is kept for the hover text (see fullKpi).
+    compactMoney(value) {
+        const cur = currencies[this.state.data.currency_id] || {};
+        const symbol = cur.symbol || "";
+        const inr = symbol === "₹";
+        const abs = Math.abs(value);
+        const units = inr
+            ? [[1e7, " Cr"], [1e5, " L"]]
+            : [[1e9, " B"], [1e6, " M"], [1e3, " K"]];
+        for (const [size, suffix] of units) {
+            if (abs >= size) {
+                const num = (abs / size).toFixed(2);
+                return `${value < 0 ? "-" : ""}${symbol} ${num}${suffix}`.trim();
+            }
+        }
+        return formatMonetary(value, { currencyId: this.state.data.currency_id });
+    }
+
     formatKpi(kpi, index) {
         const shown = this.state.counts[index];
         const value = shown === undefined ? kpi.value || 0 : shown;
         switch (kpi.fmt) {
             case "money":
-                return formatMonetary(value, { currencyId: this.state.data.currency_id });
+                return this.compactMoney(value);
             case "pct":
                 return formatFloat(value, { digits: [16, 1] }) + "%";
             case "dec":
@@ -176,6 +197,20 @@ export class VtDashboard extends Component {
             default:
                 return formatInteger(Math.round(value));
         }
+    }
+
+    // Exact amount, shown on hover and under the note of money tiles.
+    fullKpi(kpi) {
+        return kpi.fmt === "money"
+            ? formatMonetary(kpi.value || 0, { currencyId: this.state.data.currency_id })
+            : "";
+    }
+
+    // How many tiles go in one row: at most 5, and the rows come out even
+    // (7 tiles -> 4 + 3, 6 -> 3 + 3, 8 -> 4 + 4).
+    get kpiCols() {
+        const n = (this.state.data && this.state.data.kpis.length) || 1;
+        return Math.ceil(n / Math.ceil(n / 5));
     }
 
     formatTime(text) {
