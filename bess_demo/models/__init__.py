@@ -12,3 +12,5 @@ from . import sale_order
 from . import dashboard_base
 from . import dashboard
 from . import trace
+from . import subcontract
+from . import mrp_autolot

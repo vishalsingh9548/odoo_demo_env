@@ -37,6 +37,7 @@ plus a small amount of custom code for the things standard Odoo does not do:
         'report/amc_report.xml',
         'views/amc_views.xml',
         'views/bess_views.xml',
+        'views/subcontract_views.xml',
         'views/dashboard_views.xml',
         'views/menus.xml',
     ],

@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ PCB process steps on the subcontract BOM ============ -->
+    <record id="mrp_bom_form_bess_steps" model="ir.ui.view">
+        <field name="name">mrp.bom.form.bess.steps</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="PCB Process Steps" name="vt_pcb_steps" invisible="type != 'subcontract'">
+                    <div class="text-muted mb-2">The steps the subcontractor follows for this PCB. They appear on every subcontract order and the subcontractor ticks them in the portal. Leave empty to use the standard PCB assembly line.</div>
+                    <field name="vt_step_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============ Steps on the manufacturing order ============ -->
+    <record id="mrp_production_form_bess_steps" model="ir.ui.view">
+        <field name="name">mrp.production.form.bess.steps</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Subcontractor Steps" name="vt_sub_steps" invisible="not subcontractor_id">
+                    <field name="vt_step_ids">
+                        <list create="0" delete="0" editable="bottom" decoration-success="state == 'done'" decoration-info="state == 'doing'">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name" readonly="1"/>
+                            <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'doing'"/>
+                            <field name="date_start" readonly="1"/>
+                            <field name="date_done" readonly="1"/>
+                            <field name="done_by_id" readonly="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============ Receipt: progress, red late alert, progress tab, filter ============ -->
+    <record id="stock_picking_form_bess_subcon" model="ir.ui.view">
+        <field name="name">stock.picking.form.bess.subcon</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="vt_subcon_late" invisible="1"/>
+                <field name="vt_is_subcontract_receipt" invisible="1"/>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not vt_subcon_late">
+                    <strong>Late at subcontractor:</strong> this order was due on <field name="date_deadline" readonly="1" class="oe_inline"/>
+                    and is <field name="vt_subcon_late_days" readonly="1" class="oe_inline"/> day(s) overdue. Follow up with <field name="partner_id" readonly="1" class="oe_inline" options="{'no_open': True}"/>.
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Subcontractor Progress" name="vt_subcon_progress_page" invisible="not vt_is_subcontract_receipt">
+                    <group>
+                        <group>
+                            <field name="vt_subcon_status" widget="badge" decoration-success="vt_subcon_status in ('ready', 'done')"
+                                   decoration-info="vt_subcon_status in ('running', 'record')" decoration-muted="vt_subcon_status == 'waiting'"/>
+                            <field name="vt_subcon_progress" widget="progressbar"/>
+                        </group>
+                        <group>
+                            <field name="date_deadline" string="Subcontractor must deliver by"/>
+                        </group>
+                    </group>
+                    <field name="vt_step_ids">
+                        <list create="0" delete="0" decoration-success="state == 'done'" decoration-info="state == 'doing'">
+                            <field name="production_id"/>
+                            <field name="name"/>
+                            <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'doing'"/>
+                            <field name="date_start"/>
+                            <field name="date_done"/>
+                            <field name="done_by_id"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="stock_picking_list_bess_subcon" model="ir.ui.view">
+        <field name="name">stock.picking.list.bess.subcon</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="vt_subcon_status" string="Subcontractor" widget="badge" optional="hide"
+                       decoration-success="vt_subcon_status in ('ready', 'done')" decoration-info="vt_subcon_status in ('running', 'record')"
+                       decoration-muted="vt_subcon_status in ('waiting', 'na')"/>
+                <field name="vt_subcon_progress" string="Progress %" widget="progressbar" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="stock_picking_search_bess_subcon" model="ir.ui.view">
+        <field name="name">stock.picking.search.bess.subcon</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='late']" position="after">
+                <filter name="vt_subcon_late" string="Late at Subcontractor"
+                        domain="[('picking_type_code', '=', 'incoming'), ('move_ids.is_subcontract', '=', True), ('state', 'not in', ('done', 'cancel')), ('date_deadline', '&lt;', time.strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <filter name="vt_subcon_open" string="PCBs at Subcontractor"
+                        domain="[('picking_type_code', '=', 'incoming'), ('move_ids.is_subcontract', '=', True), ('state', 'not in', ('done', 'cancel'))]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============ Purchase order: how far is the subcontractor ============ -->
+    <record id="purchase_order_form_bess_subcon" model="ir.ui.view">
+        <field name="name">purchase.order.form.bess.subcon</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="vt_subcon_status" widget="badge" invisible="vt_subcon_status == 'na'"
+                       decoration-success="vt_subcon_status in ('ready', 'done')" decoration-info="vt_subcon_status in ('running', 'record')"
+                       decoration-muted="vt_subcon_status == 'waiting'"/>
+                <field name="vt_subcon_progress" widget="progressbar" invisible="vt_subcon_status == 'na'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============ Subcontractor scorecard ============ -->
+    <record id="vt_subcon_scorecard_list" model="ir.ui.view">
+        <field name="name">vt.subcon.scorecard.list</field>
+        <field name="model">vt.subcon.scorecard</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="partner_id"/>
+                <field name="orders_received"/>
+                <field name="on_time"/>
+                <field name="late" decoration-danger="late &gt; 0"/>
+                <field name="on_time_pct" widget="progressbar" decoration-success="on_time_pct &gt;= 90" decoration-danger="on_time_pct &lt; 70"/>
+                <field name="avg_delay_days"/>
+                <field name="boards_checked"/>
+                <field name="boards_failed" decoration-danger="boards_failed &gt; 0"/>
+                <field name="reject_pct" decoration-success="reject_pct &lt;= 2" decoration-warning="reject_pct &gt; 2 and reject_pct &lt; 5" decoration-danger="reject_pct &gt;= 5"/>
+                <field name="open_orders"/>
+                <field name="overdue_open" decoration-danger="overdue_open &gt; 0" decoration-bf="overdue_open &gt; 0"/>
+            </list>
+        </field>
+    </record>
+    <record id="vt_subcon_scorecard_graph" model="ir.ui.view">
+        <field name="name">vt.subcon.scorecard.graph</field>
+        <field name="model">vt.subcon.scorecard</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="partner_id"/>
+                <field name="on_time_pct" type="measure"/>
+                <field name="reject_pct" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="vt_subcon_scorecard_search" model="ir.ui.view">
+        <field name="name">vt.subcon.scorecard.search</field>
+        <field name="model">vt.subcon.scorecard</field>
+        <field name="arch" type="xml">
+            <search><field name="partner_id"/></search>
+        </field>
+    </record>
+    <record id="action_vt_subcon_scorecard" model="ir.actions.act_window">
+        <field name="name">Subcontractor Scorecard</field>
+        <field name="res_model">vt.subcon.scorecard</field>
+        <field name="view_mode">list,graph</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No subcontract receipts yet</p><p>On-time delivery and board reject rate appear here once PCBs have been ordered from a subcontractor.</p></field>
+    </record>
+    <menuitem id="menu_bess_subcon_scorecard" name="Subcontractor Scorecard" parent="menu_bess_sourcing"
+              action="action_vt_subcon_scorecard" sequence="3"/>
+
+    <!-- ============ Portal: steps on the subcontractor's order page (summary panel + timeline) ============ -->
+    <template id="portal_vt_steps" inherit_id="mrp_subcontracting.subcontracting_portal">
+        <xpath expr="(//div[hasclass('o_subcontracting_portal')])[1]" position="before">
+            <t t-set="vt_pick" t-value="picking.sudo()"/>
+            <t t-set="vt_steps" t-value="vt_pick.vt_step_ids.sorted(lambda s: (s.production_id.id, s.sequence, s.id))"/>
+            <t t-set="vt_open" t-value="vt_steps.filtered(lambda s: s.state != 'done')"/>
+            <t t-set="vt_next" t-value="vt_open[:1]"/>
+            <div class="o_portal container mt-3" t-if="vt_steps">
+                <div class="row g-3 align-items-start">
+                    <!-- Summary panel -->
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm">
+                            <div class="card-body d-flex flex-column align-items-center text-center p-4">
+                                <div class="d-flex align-items-center justify-content-center rounded-circle mb-3"
+                                     t-attf-style="width:150px;height:150px;background:conic-gradient(#15803d #{vt_pick.vt_subcon_progress}%, #e4e8f3 0);">
+                                    <div class="bg-white rounded-circle d-flex flex-column align-items-center justify-content-center" style="width:114px;height:114px;">
+                                        <span class="fs-2 fw-bold"><t t-out="vt_pick.vt_subcon_progress"/>%</span>
+                                        <span class="small text-muted"><t t-out="len(vt_steps) - len(vt_open)"/> of <t t-out="len(vt_steps)"/> steps</span>
+                                    </div>
+                                </div>
+                                <div class="w-100 text-start small mt-2">
+                                    <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Order</span><b t-out="vt_pick.name"/></div>
+                                    <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Purchase order</span><b t-out="vt_pick.purchase_id.name or vt_pick.origin"/></div>
+                                    <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Deliver by</span><b t-if="vt_pick.date_deadline" t-field="vt_pick.date_deadline" t-options='{"widget": "date"}'/></div>
+                                    <div class="d-flex justify-content-between align-items-center py-2">
+                                        <span class="text-muted">Status</span>
+                                        <span t-if="vt_pick.state == 'done'" class="badge text-bg-success">Received by the company</span>
+                                        <span t-elif="vt_pick.vt_subcon_late" class="badge text-bg-danger">Late</span>
+                                        <span t-elif="vt_pick.vt_subcon_status == 'ready'" class="badge text-bg-success">Boards sent to the company</span>
+                                        <span t-elif="not vt_open" class="badge text-bg-warning">Register boards</span>
+                                        <span t-elif="vt_pick.vt_subcon_progress" class="badge text-bg-success">On track</span>
+                                        <span t-else="" class="badge text-bg-secondary">Not started</span>
+                                    </div>
+                                </div>
+                                <div class="w-100 border-top pt-3 mt-2">
+                                    <t t-if="vt_pick.state == 'done' or vt_pick.vt_subcon_status in ('ready', 'done')">
+                                        <div class="btn btn-success w-100 disabled opacity-100"><i class="fa fa-check-circle me-1"/> Boards registered and sent to the company</div>
+                                        <div class="small text-muted mt-2">All finished boards are recorded. The company will receive and test them.</div>
+                                    </t>
+                                    <t t-else="">
+                                        <a href="#vt_register" t-attf-class="btn btn-primary w-100 #{'' if not vt_open else 'disabled'}">Register finished boards</a>
+                                        <div class="small text-muted mt-2">Available after all steps are done. Then enter the serial / batch numbers below.</div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Steps timeline -->
+                    <div class="col-lg-8">
+                        <div class="card shadow-sm">
+                            <div class="card-body p-4">
+                                <h5 class="mb-4">Production steps</h5>
+                                <t t-foreach="vt_steps" t-as="st">
+                                    <div class="d-flex gap-3 position-relative pb-3">
+                                        <span t-if="not st_last" class="position-absolute"
+                                              t-attf-style="left:13px;top:30px;bottom:-4px;width:2px;background:#{'#15803d' if st.state == 'done' else '#dfe4f1'};"/>
+                                        <span t-if="st.state == 'done'" class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0 text-white fw-bold"
+                                              style="width:28px;height:28px;background:#15803d;">&#10003;</span>
+                                        <span t-else="" class="rounded-circle flex-shrink-0 bg-white"
+                                              t-attf-style="width:28px;height:28px;border:2.5px solid #{'#0f766e' if st == vt_next else '#b8c0d8'};"/>
+                                        <div class="flex-grow-1 rounded-3 px-2 py-1" t-attf-style="#{'background:#f0fdfa;border:1px solid #99e6dc;' if st == vt_next else ''}">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <div class="fw-bold" t-out="st.name"/>
+                                                    <div class="small text-muted" t-out="st.note"/>
+                                                    <div class="small text-muted" t-if="st.state == 'done' and st.date_done">Done <span t-field="st.date_done" t-options='{"widget": "date"}'/></div>
+                                                </div>
+                                                <div class="text-nowrap">
+                                                    <t t-if="vt_pick.state not in ('done', 'cancel')">
+                                                        <form t-attf-action="/my/productions/#{vt_pick.id}/step/#{st.id}/start" method="post" class="d-inline" t-if="st.state == 'todo'">
+                                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                            <button type="submit" class="btn btn-sm btn-outline-primary">Start</button>
+                                                        </form>
+                                                        <form t-attf-action="/my/productions/#{vt_pick.id}/step/#{st.id}/done" method="post" class="d-inline" t-if="st.state != 'done'">
+                                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                            <button type="submit" class="btn btn-sm btn-success">Mark done</button>
+                                                        </form>
+                                                        <form t-attf-action="/my/productions/#{vt_pick.id}/step/#{st.id}/reopen" method="post" class="d-inline" t-if="st.state == 'done'">
+                                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                            <button type="submit" class="btn btn-sm btn-link text-muted">Undo</button>
+                                                        </form>
+                                                    </t>
+                                                    <span t-if="st.state == 'doing'" class="badge text-bg-info ms-1">In progress</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <span id="vt_register"/>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Portal order list: welcome banner + clean table with progress and status -->
+    <template id="portal_vt_productions_list" inherit_id="mrp_subcontracting.portal_my_productions">
+        <xpath expr="//t[@t-call='portal.portal_table']" position="before">
+            <t t-set="vt_me" t-value="request.env.user.partner_id"/>
+            <t t-set="vt_all" t-value="request.env['stock.picking'].sudo().search([('partner_id.commercial_partner_id', '=', vt_me.commercial_partner_id.id), ('move_ids.is_subcontract', '=', True), ('state', '!=', 'cancel')])"/>
+            <t t-set="vt_open" t-value="vt_all.filtered(lambda p: p.state != 'done')"/>
+            <t t-set="vt_late" t-value="vt_open.filtered('vt_subcon_late')"/>
+            <t t-set="vt_next" t-value="vt_open.filtered('date_deadline').sorted('date_deadline')[:1]"/>
+            <div class="rounded-4 p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background:linear-gradient(135deg,#1c2540,#243a6e);">
+                <div>
+                    <div class="small mb-1" style="color:#a9b6d8;">Welcome back, <t t-out="vt_me.name"/></div>
+                    <div class="fs-4 fw-bold text-white">
+                        <t t-if="vt_open"><t t-out="len(vt_open)"/> order<t t-if="len(vt_open) != 1">s</t> need<t t-if="len(vt_open) == 1">s</t> your attention</t>
+                        <t t-else="">You are all caught up</t>
+                    </div>
+                    <div class="mt-1" style="color:#c7d1ea;" t-if="vt_next"><a t-attf-href="/my/productions/#{vt_next.id}" class="fw-bold text-white"><t t-out="vt_next.name"/></a> is due on <span t-field="vt_next.date_deadline" t-options='{"widget": "date"}'/></div>
+                </div>
+                <style>.vt_tile{transition:.15s;border:1px solid transparent}.vt_tile:hover{background:rgba(255,255,255,.2)!important}.vt_tile_on{border-color:#5eead4;background:rgba(255,255,255,.22)!important}</style>
+                <div class="d-flex gap-2 align-items-center">
+                    <a t-if="filterby != 'all'" href="/my/productions" class="small text-white me-2">Show all</a>
+                    <a href="/my/productions?filterby=open" t-attf-class="rounded-3 px-4 py-2 text-center text-decoration-none vt_tile #{'vt_tile_on' if filterby == 'open' else ''}" style="background:rgba(255,255,255,.1);"><div class="fs-3 fw-bold text-white" t-out="len(vt_open)"/><div class="small" style="color:#c7d1ea;">Open</div></a>
+                    <a href="/my/productions?filterby=done" t-attf-class="rounded-3 px-4 py-2 text-center text-decoration-none vt_tile #{'vt_tile_on' if filterby == 'done' else ''}" style="background:rgba(255,255,255,.1);"><div class="fs-3 fw-bold" style="color:#5eead4;" t-out="len(vt_all) - len(vt_open)"/><div class="small" style="color:#c7d1ea;">Completed</div></a>
+                    <a href="/my/productions?filterby=late" t-attf-class="rounded-3 px-4 py-2 text-center text-decoration-none vt_tile #{'vt_tile_on' if filterby == 'late' else ''}" style="background:rgba(255,255,255,.1);"><div class="fs-3 fw-bold" t-attf-style="color:#{'#fca5a5' if vt_late else '#ffffff'};" t-out="len(vt_late)"/><div class="small" style="color:#c7d1ea;">Late</div></a>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//thead/tr" position="replace">
+            <tr class="active">
+                <th>Order</th>
+                <th>Purchase order</th>
+                <th>Deliver by</th>
+                <th style="min-width:180px;">Progress</th>
+                <th>Status</th>
+                <th class="text-end"></th>
+            </tr>
+        </xpath>
+        <xpath expr="//t[@t-foreach='pickings']/tr" position="replace">
+            <t t-set="vp" t-value="picking.sudo()"/>
+            <tr t-attf-style="#{'background:#f0fdfa;' if vp.state not in ('done', 'cancel') else ''}">
+                <td><a t-attf-href="/my/productions/#{picking.id}?{{ keep_query() }}"><b t-field="picking.name"/></a></td>
+                <td><span t-field="picking.origin"/></td>
+                <td t-attf-class="#{'text-danger fw-bold' if vp.vt_subcon_late else ''}"><span t-field="picking.date_deadline" t-options='{"widget": "date"}'/></td>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="progress flex-grow-1" style="height:8px;"><div class="progress-bar bg-success" t-attf-style="width:#{vp.vt_subcon_progress}%;"/></div>
+                        <small class="fw-bold"><t t-out="vp.vt_subcon_progress"/>%</small>
+                    </div>
+                </td>
+                <td>
+                    <span t-if="vp.state == 'done'" class="badge rounded-pill text-bg-success">Completed</span>
+                    <span t-elif="vp.vt_subcon_late" class="badge rounded-pill text-bg-danger">Late</span>
+                    <span t-elif="vp.vt_subcon_status == 'record'" class="badge rounded-pill text-bg-warning">Register boards</span>
+                    <span t-elif="vp.vt_subcon_progress" class="badge rounded-pill text-bg-info">In progress</span>
+                    <span t-else="" class="badge rounded-pill text-bg-secondary">Not started</span>
+                </td>
+                <td class="text-end"><a t-attf-href="/my/productions/#{picking.id}?{{ keep_query() }}" class="fw-bold">Open &#8594;</a></td>
+            </tr>
+        </xpath>
+    </template>
+
+    <record id="view_vt_subcon_warning_form" model="ir.ui.view">
+        <field name="name">vt.subcon.warning.form</field>
+        <field name="model">vt.subcon.warning</field>
+        <field name="arch" type="xml">
+            <form string="Receipt check" create="0" edit="0">
+                <div class="px-2 pt-1">
+                    <field name="body" nolabel="1"/>
+                </div>
+                <footer>
+                    <button string="Got it" class="btn-primary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -214,3 +214,73 @@ Management, Sales & CRM, Procurement & Vendors, Stores & Shortage, Production, Q
 - **Why:** The old identity strip and parts table looked plain; the client should see the serial's identity, its tests and its life at a glance. Chosen as "Option 3" from the 3 design mock-ups.
 - **Files:** `static/src/xml/vt_trace.xml` (layout), `static/src/scss/vt_trace.scss` (styles). No Python, no data change – the test results come from the same timeline data already loaded.
 - **Impact:** Look only. Search, suggestions, row clicks, tabs and links work as before. Browser needs Ctrl+Shift+R.
+
+## Step 32 – Subcontractor portal, PCB process steps, receipt gate, due-date alert, scorecard
+- **What:**
+  1. **Portal login for the subcontractor** (Pragati EMS): `production@pragati-ems.example`. They see only their own orders (My Account → Manufacturing Orders). Change the password before sharing outside the demo.
+  2. **PCB process steps** (our own checklist, because Odoo does not allow work orders on a subcontract BOM): kit check, solder-paste printing, pick & place, reflow, AOI, through-hole soldering, firmware flash + functional test, final inspection and ESD packing. Can be set per PCB on the BOM (tab *PCB Process Steps*); empty = standard list. The subcontractor presses Start / Done / Undo in the portal. Voltrak sees progress on the PO, the receipt (tab *Subcontractor Progress*), the MO and the Production dashboard.
+  3. **Receipt gate:** Validate on a subcontract receipt is refused until all steps are Done and the subcontractor has recorded the finished boards (serial / batch). The message says what is pending.
+  4. **Due date and late alert:** PO receipt date = due date. Late orders get a red banner on the receipt, a red *PCBA overdue* tile and a progress chart on the Production dashboard, a "Late at Subcontractor" filter, and a Late badge in the portal.
+  5. **Subcontractor Scorecard** (Sourcing menu): orders, on-time %, average delay, boards checked / failed, reject %, open and overdue orders.
+  6. **Incoming QC** already existed (PCBA functional test on receipts, failed board quarantined); tested again with this flow.
+- **Why:** the client wants to see the PCB being made at the subcontractor and to receive boards only after the work is complete.
+- **Files:** `models/subcontract.py`, `controllers/portal.py`, `views/subcontract_views.xml`, `models/dashboard.py`, `security/*`, `__manifest__.py`, `__init__.py`.
+- **Data:** portal user and contact created in this DB; open subcontract order WH/SBC/00008 given its steps. No hook; seed not run.
+- **Impact:** subcontract receipts can no longer be validated directly; the subcontractor (portal) or the *Record Components* button on the receipt must be used first. Tested end to end on a copy of this DB.
+
+## Step 33 – Subcontractor portal order page redesigned (summary panel + timeline)
+- **What:** The subcontractor's order page now has a summary card on the left (progress ring, order, purchase order, deliver-by date, status, and a "Register finished boards" button that unlocks when all steps are done) and the production steps as a vertical timeline on the right (green tick when done, next step highlighted, Start / Mark done / Undo buttons).
+- **Why:** The first version was a plain table; this is cleaner and shows at a glance what to press next. Chosen as "Option 4" from 5 design mock-ups.
+- **Files:** only the portal template in `views/subcontract_views.xml`. No Python, no data, no style file. The buttons use the same routes as before.
+- **Impact:** Look only. Tested on a copy of this DB first (page opens, ring and steps show, button locked until all steps are done).
+
+## Step 34 – Subcontractor portal order list redesigned (welcome banner + table)
+- **What:** The "Productions" page the subcontractor sees after login now opens with a dark welcome banner ("N orders need your attention", the next due order, and counts of Open / Completed / Late), followed by a cleaner table: Order, Purchase order, Deliver by (red when late), a progress bar, a status pill (Not started / In progress / Late / Completed) and an "Open →" link. Open orders have a light highlight.
+- **Why:** The first version was a plain list with only a % column. Chosen as "Option 5" from 5 design mock-ups.
+- **Files:** only the portal list template in `views/subcontract_views.xml`. No Python, no data. Sorting, filters and paging of the page are unchanged (standard Odoo).
+- **Impact:** Look only. Tested on a copy of this DB first (list page, sort/filter and order page all open with no error).
+
+## Step 35 - Portal list: clickable banner, 10 per page, honest progress
+- **What:** Banner tiles (Open / Completed / Late) and the "due on" order name are now links. Tiles filter the list; the active tile is highlighted and "Show all" clears it. The list shows 10 orders per page with the normal pager. Progress no longer stops at 95%: it is 100% when all steps are done, and the status pill then says "Register boards" until the finished boards are recorded.
+- **Why:** The tiles looked clickable but were not; long lists were hard to read; 95% with all steps done confused the user.
+- **Impact:** `controllers/portal.py` (list route with Open/Late/Completed filters), `models/subcontract.py` (progress number only), `views/subcontract_views.xml`. No data change. The receipt gate is unchanged: it still needs boards recorded.
+
+## Step 36 - Portal order page: tick after boards are registered
+- **What:** The left card button now has 3 states: disabled "Register finished boards" while steps are open; active while all steps are done but boards are not yet recorded (badge "Register boards"); green tick "Boards registered and sent to Voltrak" (badge "Boards sent to Voltrak") once all boards are recorded or the receipt is done.
+- **Why:** At 100% the button looked the same, so the subcontractor could not tell the job was finished.
+- **Impact:** Only the portal template `portal_vt_steps`. No Python or data change.
+
+## Step 37 - Free stock set to zero for 3 products (demo data, on user request)
+- **What:** Using normal inventory adjustments in GNP/Stock, removed all unreserved stock of MOD-143 (5 serials), PCBA-BMS (3 serials: BMS26-0007, BMS26-0008, CV2) and GL-PRO (53 serials). Reserved units and the Quarantine lot were left alone.
+- **Why:** So that Stock Check on a quotation finds these parts short every time and shows the RFQ / best-vendor-price comparison for their components.
+- **Impact:** Data only, no code. Stock moves are recorded as inventory adjustments. The removed serial list is saved in the scratchpad file removed_stock.txt, so it can be added back if needed.
+
+## Step 38 - Leaf components made short so the RFQ / best-vendor demo shows
+- **What:** After Step 37 the Stock Check still said "Available", because the wizard breaks the made-in-house parts down to buyable components and those had plenty of stock. Free stock (GNP/Stock, unreserved only) was reduced by inventory adjustment: CELL-280 to 100 (3 vendors), PCB-BMS-6L to 0 (2 vendors), PSU-24V to 0 (2 vendors).
+- **Why:** So a BESS cabinet quotation shows real shortages and the Raise RFQ button compares up to 3 vendors.
+- **Impact:** Data only. The removed lots and quantities are in the scratchpad file removed_stock2.txt, for restoring later.
+
+## Step 39 - Receipt gate shows a small warning pop-up (Design C), not an error
+- **What:** When a PCB receipt is validated before the subcontractor has finished, a small pop-up "Waiting for <subcontractor>" opens instead of the red "Invalid Operation" error. It shows "N of M steps done", the next open step (+ how many more) and "Finished boards not recorded", with a "Got it" button. New helper model `vt.subcon.warning` (temporary data only).
+- **Why:** The long red error looked like a system fault; the client should see a calm, short warning.
+- **Impact:** `models/subcontract.py` (gate returns the pop-up; the rule itself is unchanged: the receipt still cannot be validated), access line, one form view. No change to existing data.
+
+## Step 40 - Data fix: component lots on GNP/IN/00046 (no code change)
+- **What:** Receipt GNP/IN/00046 failed with "You must enter a serial number for each line of PCB-BMS-6L". Cause: its Resupply picking WH/RES/00018 (Stock -> Subcontracting Location, the parts Voltrak sends to Pragati) was never validated, so the PCB and IC components had no lot on the subcontract MO. Validated WH/RES/00018 and set the same lots on the MO component lines (PCB-BMS-6L: Check1, IC-MCU32/IC-MON16/IC-CAN485: -STK-0001).
+- **Why:** Odoo needs a lot on every tracked component the subcontractor used, for traceability.
+- **Impact:** Data only. Correct order for any PCB order: 1) validate the Resupply picking, 2) subcontractor completes steps and records boards, 3) validate the receipt.
+
+## Step 41 - Data fix: lots on MO WH/MO/00127 (no code change)
+- **What:** "Produce All" on WH/MO/00127 (BESS-215) said "You need to supply a Lot/Serial Number: MOD-143, GL-PRO". Cause: Step 37 had set free stock of MOD-143 and GL-PRO to 0, so the MO consumed components that had no serial. Put back the MOD-143 (5) and GL-PRO (53) serials removed in Step 37, and put lots on the MO lines. The 215 kWh cabinet needs 15 MOD-143 but only 5 existed, so 10 more MOD-143 serials (M143-26-0079 onwards) were added by inventory adjustment and used on the MO.
+- **Why:** serial-tracked parts need a serial when consumed; the shortage demo is already served by the buyable components (Step 38), so Step 37 was not needed.
+- **Impact:** Data only. Step 37 is reverted for MOD-143 and GL-PRO (PCBA-BMS left as is).
+
+## Step 42 - Manufacturing orders pick serial / lot numbers by themselves
+- **What:** When "Produce All" / "Mark Done" is pressed on an MO, every serial or lot tracked component line that has no number now gets one automatically (new file `models/mrp_autolot.py`). Free lots in stock are used first, oldest first. Serial products are split into one line per unit. If no free lot is left, a new number `<code>-AUTO-nnnn` is created with one unit added to stock for it, so stock does not go negative.
+- **Why:** MOs for the 215 kWh cabinet stopped with "You need to supply a Lot/Serial Number" whenever MOD-143 / GL-PRO stock was short. The user wants the MO to just go through.
+- **Impact:** Only MOs not yet done. Nothing changes when lots are already chosen. Code only (server restart needed, no module upgrade).
+
+## Step 43 - Portal wording: "the company" instead of "Voltrak"
+- **What:** On the subcontractor order page the status badges and the green button now say "Received by the company", "Boards sent to the company", "Boards registered and sent to the company" and "The company will receive and test them".
+- **Why:** The portal is used by the subcontractor, so it should speak neutrally about the customer company.
+- **Impact:** Only text in the portal template.

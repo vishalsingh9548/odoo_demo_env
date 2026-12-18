@@ -15,3 +15,8 @@ access_vt_amc_contract,vt.amc.contract,model_vt_amc_contract,base.group_user,1,0
 access_vt_amc_contract_a,vt.amc.contract aftersales,model_vt_amc_contract,group_bess_aftersales,1,1,1,1
 access_vt_amc_line,vt.amc.line,model_vt_amc_line,base.group_user,1,0,0,0
 access_vt_amc_line_a,vt.amc.line aftersales,model_vt_amc_line,group_bess_aftersales,1,1,1,1
+access_vt_bom_step,vt.bom.step,model_vt_bom_step,base.group_user,1,1,1,1
+access_vt_production_step,vt.production.step,model_vt_production_step,base.group_user,1,1,1,1
+access_vt_production_step_portal,vt.production.step portal,model_vt_production_step,base.group_portal,1,0,0,0
+access_vt_subcon_scorecard,vt.subcon.scorecard,model_vt_subcon_scorecard,base.group_user,1,0,0,0
+access_vt_subcon_warning,vt.subcon.warning,model_vt_subcon_warning,base.group_user,1,1,1,1

@@ -316,6 +316,7 @@ class VtDashboard(models.AbstractModel):
         p, f = self._qc_counts(eol_dom)
         sub_dom = [('picking_type_code', '=', 'incoming'), ('move_ids.is_subcontract', '=', True),
                    ('state', 'not in', ('done', 'cancel'))]
+        sub_late_dom = sub_dom + [('date_deadline', '<', fields.Datetime.to_string(fields.Datetime.now()))]
         kpis = [
             self._kpi('Building now', MO.search_count(prog_dom), sub='manufacturing orders in progress', icon='fa-cogs', model='mrp.production', domain=prog_dom),
             self._kpi('Waiting to start', MO.search_count(wait_dom), sub='confirmed, not started', icon='fa-hourglass-half', model='mrp.production', domain=wait_dom),
@@ -328,7 +329,10 @@ class VtDashboard(models.AbstractModel):
                       tone=self._tone(self._pct(p, p + f), 95, 85, False), model='quality.check', domain=eol_dom + [('quality_state', '=', 'pass')]),
             self._kpi('PCBA at assembler', self.env['stock.picking'].search_count(sub_dom), sub='subcontract receipts pending', icon='fa-microchip',
                       model='stock.picking', domain=sub_dom),
+            self._kpi('PCBA overdue', self.env['stock.picking'].search_count(sub_late_dom), sub='past the subcontractor due date', icon='fa-exclamation-circle',
+                      tone='bad' if self.env['stock.picking'].search_count(sub_late_dom) else 'good', model='stock.picking', domain=sub_late_dom),
         ]
+        sub_open = self.env['stock.picking'].search(sub_dom, limit=8, order='date_deadline')
         st_l, st_c, st_d = self._group_selection('mrp.production', 'state', [])
         mo_l, mo_v, mo_d = self._sum_by_month('mrp.production', 'date_finished', 'product_qty', done_dom)
         wc_l, wc_c, wc_d = self._group_selection('mrp.workorder', 'workcenter_id', wo_open, order='desc')
@@ -345,6 +349,11 @@ class VtDashboard(models.AbstractModel):
             self._card('wc', 'Open work orders by work center', 'Where the queue is', 'hbar', wc_l,
                        [{'label': 'Work orders', 'color': 'warn', 'data': wc_c, 'domains': wc_d}], model='mrp.workorder', span=2,
                        source='mrp.workorder · workcenter_id'),
+            self._card('subc', 'PCBA at the subcontractor: progress', 'Share of process steps finished, per open receipt', 'hbar',
+                       [p.name + ' · ' + (p.partner_id.name or '') for p in sub_open],
+                       [{'label': 'Progress %', 'color': 'accent', 'data': [p.vt_subcon_progress for p in sub_open],
+                         'domains': [[('id', '=', p.id)] for p in sub_open]}],
+                       model='stock.picking', span=6, source='stock.picking · subcontract receipts') if sub_open else None,
             self._card('tests', 'Assembly tests: pass vs fail', 'Insulation, burn-in and EOL sign-off', 'bar', names, [
                 {'label': 'Pass', 'color': 'pass', 'data': [tests[n][0] for n in names],
                  'domains': [eol_dom + [('title', '=', n), ('quality_state', '=', 'pass')] for n in names]},
