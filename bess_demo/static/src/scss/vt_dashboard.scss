@@ -1,0 +1,262 @@
+// Shared look of every per-stage dashboard: a white page with faint pastel
+// glows, frosted-glass cards, tinted KPI tiles and one cool pastel palette
+// (sky blue, periwinkle, lavender). Status is shown by shade and by the text
+// label, not by traffic-light colours. Everything is sized in em and the base
+// font grows with the screen, so the same page reads on a phone, a laptop and
+// a projector; the layout follows the width of the dashboard itself
+// (container queries), so it also works in a narrow side panel.
+.o_vt_sd {
+    --vt-sd-accent: #8b95f0;
+    --vt-sd-surface: #ffffff;
+    --vt-sd-glass: rgba(255, 255, 255, 0.46);
+    --vt-sd-glass-strong: rgba(255, 255, 255, 0.7);
+    --vt-sd-glass-border: rgba(255, 255, 255, 0.85);
+    --vt-sd-surface-2: rgba(240, 243, 252, 0.7);
+    --vt-sd-border: rgba(120, 130, 175, 0.18);
+    --vt-sd-text: #33395a;
+    --vt-sd-muted: #7b829f;
+    --vt-sd-good: #7fb6ee;
+    --vt-sd-warn: #bcaef0;
+    --vt-sd-bad: #9a8be3;
+    --vt-sd-kpi-base: rgba(255, 255, 255, 0.5);
+    --vt-sd-edge: #ffffff;
+    --vt-sd-grid: rgba(120, 130, 175, 0.16);
+    --vt-sd-good-text: #4a8fd4;
+    --vt-sd-warn-text: #7a69cf;
+    --vt-sd-bad-text: #7566d4;
+    --vt-sd-hover: rgba(255, 255, 255, 0.9);
+    --vt-sd-page: #f7f8ff;
+    --vt-sd-blob1: rgba(140, 158, 255, 0.50);
+    --vt-sd-blob2: rgba(200, 160, 250, 0.42);
+    --vt-sd-blob3: rgba(130, 205, 245, 0.38);
+    --vt-sd-blob4: rgba(170, 190, 255, 0.40);
+    --vt-sd-blob5: rgba(215, 170, 245, 0.36);
+    --vt-sd-blob6: rgba(135, 215, 235, 0.40);
+    --vt-sd-shadow: 0 8px 32px rgba(90, 105, 190, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+
+    color-scheme: light;
+    container-type: inline-size;
+    height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 1.2em #{"clamp(0.75em, 2vw, 2.5em)"} 3em;
+    // Colour blobs sit behind the cards (and scroll with the content) so the
+    // frosted glass has something to blur.
+    background:
+        radial-gradient(520px 420px at 8% 0%, var(--vt-sd-blob1), transparent 70%),
+        radial-gradient(480px 400px at 96% 6%, var(--vt-sd-blob2), transparent 70%),
+        radial-gradient(460px 380px at 70% 30%, var(--vt-sd-blob3), transparent 70%),
+        radial-gradient(520px 420px at 4% 48%, var(--vt-sd-blob4), transparent 70%),
+        radial-gradient(480px 400px at 92% 62%, var(--vt-sd-blob5), transparent 70%),
+        radial-gradient(520px 420px at 30% 100%, var(--vt-sd-blob6), transparent 70%),
+        var(--vt-sd-page);
+    background-attachment: local;
+    color: var(--vt-sd-text);
+    // 13px on a phone, ~15px on a laptop, up to 22px on a 4K projector
+    font-size: #{"clamp(13px, 0.45vw + 9px, 22px)"};
+
+    h2, h3, p { margin: 0; }
+
+    .o_vt_sd_center { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60%; }
+
+    .o_vt_sd_head {
+        display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5em 1.5em;
+        margin-bottom: 1.1em;
+        h2 { font-size: 1.55em; font-weight: 600; letter-spacing: -0.01em; }
+        p { color: var(--vt-sd-muted); max-width: 70ch; margin-top: 0.2em; }
+    }
+    .o_vt_sd_tools { display: flex; align-items: center; gap: 0.75em; }
+    .o_vt_sd_updated { color: var(--vt-sd-muted); font-size: 0.85em; }
+    .btn.btn-secondary {
+        background: var(--vt-sd-glass-strong); border: 1px solid var(--vt-sd-glass-border);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        color: var(--vt-sd-text); border-radius: 0.7em; box-shadow: var(--vt-sd-shadow);
+        &:hover { background: var(--vt-sd-hover); }
+    }
+
+    // ---- KPI tiles: equal cards, label on top, the number on ONE line ----
+    // --cols (set by the page) says how many go in a row; a last short row
+    // stretches so there is never a gap. Narrow screens wrap by themselves.
+    .o_vt_sd_kpis {
+        --cols: 4;
+        display: flex; flex-wrap: wrap; gap: 0.95em;
+    }
+    .o_vt_sd_kpi {
+        --tone: var(--vt-sd-accent);
+        flex: 1 1 #{"calc((100% - (var(--cols) - 1) * 0.95em) / var(--cols))"};
+        min-width: 11.5em; container-type: inline-size;
+        display: flex; flex-direction: column; gap: 0.55em; justify-content: space-between;
+        padding: 1.05em 1.2em 1em; border-radius: 1.2em;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 16%, var(--vt-sd-kpi-base, rgba(255, 255, 255, 0.5))), var(--vt-sd-glass) 80%);
+        backdrop-filter: blur(20px) saturate(1.7);
+        -webkit-backdrop-filter: blur(20px) saturate(1.7);
+        border: 1px solid var(--vt-sd-glass-border);
+        box-shadow: var(--vt-sd-shadow);
+        transition: box-shadow 0.15s, transform 0.15s;
+
+        &.o_vt_sd_tone_good { --tone: var(--vt-sd-good); }
+        &.o_vt_sd_tone_warn { --tone: var(--vt-sd-warn); }
+        &.o_vt_sd_tone_bad { --tone: var(--vt-sd-bad); }
+        &.o_vt_sd_click:hover, &.o_vt_sd_click:focus-visible {
+            box-shadow: 0 10px 26px rgba(100, 112, 180, 0.16); transform: translateY(-2px); outline: none;
+        }
+    }
+    .o_vt_sd_kpi_top { display: flex; align-items: center; gap: 0.65em; min-width: 0; }
+    .o_vt_sd_kpi_icon {
+        flex: none; width: 2.3em; height: 2.3em; border-radius: 0.75em; display: grid; place-items: center;
+        color: var(--tone); font-size: 0.95em;
+        background: color-mix(in srgb, var(--tone) 20%, transparent);
+        border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent);
+    }
+    .o_vt_sd_kpi_label {
+        color: var(--vt-sd-text); font-size: 0.9em; font-weight: 600; min-width: 0;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .o_vt_sd_kpi_value {
+        font-size: #{"clamp(1.35em, 11cqi, 2.2em)"}; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+        small { font-size: 0.4em; color: var(--vt-sd-muted); font-weight: 600; margin-left: 0.35em; letter-spacing: 0; }
+    }
+    .o_vt_sd_kpi_sub {
+        font-size: 0.82em; color: var(--vt-sd-muted);
+        &.o_vt_sd_trend_up { color: var(--vt-sd-good-text); font-weight: 600; }
+        &.o_vt_sd_trend_down { color: var(--vt-sd-bad-text); font-weight: 600; }
+    }
+    .o_vt_sd_click { cursor: pointer; }
+
+    // ---- chart grid: 6 columns, cards span 2 / 3 / 4 / 6 ----
+    .o_vt_sd_grid {
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.95em; margin-top: 0.95em;
+    }
+    .o_vt_sd_card {
+        display: flex; flex-direction: column; min-width: 0;
+        background: var(--vt-sd-glass);
+        backdrop-filter: blur(22px) saturate(1.7);
+        -webkit-backdrop-filter: blur(22px) saturate(1.7);
+        border: 1px solid var(--vt-sd-glass-border);
+        border-radius: 1.2em; padding: 1.15em 1.2em; box-shadow: var(--vt-sd-shadow);
+        h3 {
+            font-size: 1.02em; font-weight: 600; display: flex; align-items: center; gap: 0.6em;
+            &::before {
+                content: ""; width: 0.55em; height: 0.55em; border-radius: 0.2em; flex: none;
+                background: var(--vt-sd-accent);
+                box-shadow: 0 0 0 0.3em color-mix(in srgb, var(--vt-sd-accent) 18%, transparent);
+            }
+        }
+        .o_vt_sd_sub { color: var(--vt-sd-muted); font-size: 0.86em; margin: 0.2em 0 0.8em; }
+    }
+    .o_vt_sd_span2 { grid-column: span 2; }
+    .o_vt_sd_span3 { grid-column: span 3; }
+    .o_vt_sd_span4 { grid-column: span 4; }
+    .o_vt_sd_span5 { grid-column: span 5; }
+    .o_vt_sd_span6 { grid-column: span 6; }
+    // The chart grows to fill its card (cards in a row share the tallest one's
+    // height), so there is no empty band under the axis. The canvas is taken out
+    // of the flow so it can never push the card taller by itself.
+    .o_vt_sd_chart {
+        position: relative; flex: 1 1 16em; min-height: 16em; min-width: 0;
+        canvas { position: absolute; inset: 0; }
+    }
+    .o_vt_sd_empty {
+        flex: 1; min-height: 8em; display: grid; place-items: center; color: var(--vt-sd-muted);
+        border: 1px dashed var(--vt-sd-border); border-radius: 0.7em; padding: 1em; text-align: center;
+    }
+
+    // ---- tables ----
+    .o_vt_sd_scroll { overflow-x: auto; }
+    .o_vt_sd_table {
+        width: 100%; border-collapse: collapse;
+        th {
+            font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--vt-sd-muted);
+            font-weight: 600; padding: 0.65em 0.9em; background: var(--vt-sd-surface-2); white-space: nowrap;
+            &:first-child { border-radius: 0.7em 0 0 0.7em; }
+            &:last-child { border-radius: 0 0.7em 0.7em 0; }
+        }
+        td { padding: 0.75em 0.9em; border-bottom: 1px solid var(--vt-sd-border); white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover td { background: var(--vt-sd-surface-2); }
+        .o_vt_sd_start { text-align: left; }
+        .o_vt_sd_end { text-align: right; font-variant-numeric: tabular-nums; }
+    }
+    .o_vt_sd_matrix { th:not(:first-child), td:not(:first-child) { text-align: center; } }
+    .o_vt_sd_cell {
+        display: inline-block; width: 1.9em; height: 1.9em; line-height: 1.9em; border-radius: 0.55em;
+        font-weight: 700; text-align: center;
+    }
+    .o_vt_sd_cell_yes { color: var(--vt-sd-good-text); background: color-mix(in srgb, var(--vt-sd-good) 20%, transparent); }
+    .o_vt_sd_cell_no { color: var(--vt-sd-bad-text); background: color-mix(in srgb, var(--vt-sd-bad) 20%, transparent); }
+    .o_vt_sd_pill {
+        display: inline-block; font-size: 0.85em; font-weight: 600; border-radius: 99px; padding: 0.15em 0.75em;
+        background: var(--vt-sd-surface-2); color: var(--vt-sd-muted);
+    }
+    .o_vt_sd_pill_good { color: var(--vt-sd-good-text); background: color-mix(in srgb, var(--vt-sd-good) 20%, transparent); }
+    .o_vt_sd_pill_warn { color: var(--vt-sd-warn-text); background: color-mix(in srgb, var(--vt-sd-warn) 26%, transparent); }
+    .o_vt_sd_pill_bad { color: var(--vt-sd-bad-text); background: color-mix(in srgb, var(--vt-sd-bad) 22%, transparent); }
+
+    // ---- dark mode: follows Odoo's own light/dark switch (user menu) ----
+    &.o_vt_sd_dark {
+        --vt-sd-accent: #9aa5f5;
+        --vt-sd-surface: #1b2040;
+        --vt-sd-glass: rgba(38, 44, 76, 0.52);
+        --vt-sd-glass-strong: rgba(48, 55, 92, 0.72);
+        --vt-sd-glass-border: rgba(255, 255, 255, 0.12);
+        --vt-sd-surface-2: rgba(255, 255, 255, 0.06);
+        --vt-sd-border: rgba(170, 180, 230, 0.16);
+        --vt-sd-text: #e8ebfa;
+        --vt-sd-muted: #a2a9c8;
+        --vt-sd-good: #8cc2f5;
+        --vt-sd-warn: #c9bdf5;
+        --vt-sd-bad: #ae9ff0;
+        --vt-sd-kpi-base: rgba(40, 46, 80, 0.5);
+        --vt-sd-edge: #232949;
+        --vt-sd-grid: rgba(170, 180, 230, 0.14);
+        --vt-sd-good-text: #8cc2f5;
+        --vt-sd-warn-text: #c9bdf5;
+        --vt-sd-bad-text: #b3a6f4;
+        --vt-sd-hover: rgba(70, 78, 120, 0.8);
+        --vt-sd-page: #121528;
+        --vt-sd-blob1: rgba(110, 125, 240, 0.34);
+        --vt-sd-blob2: rgba(170, 130, 235, 0.26);
+        --vt-sd-blob3: rgba(90, 175, 225, 0.24);
+        --vt-sd-blob4: rgba(110, 125, 240, 0.26);
+        --vt-sd-blob5: rgba(170, 130, 235, 0.22);
+        --vt-sd-blob6: rgba(90, 175, 225, 0.24);
+        --vt-sd-shadow: 0 10px 34px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+        color-scheme: dark;
+    }
+}
+
+// Tiles and cards fade up one after another when the page opens (about 0.4 s
+// each). `backwards` applies the starting look only during the delay, so the
+// hover lift on the tiles keeps working afterwards.
+@keyframes o_vt_sd_rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.o_vt_sd .o_vt_sd_kpi, .o_vt_sd .o_vt_sd_card {
+    animation: o_vt_sd_rise 0.4s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+}
+@media (prefers-reduced-motion: reduce) {
+    .o_vt_sd .o_vt_sd_kpi, .o_vt_sd .o_vt_sd_card { animation: none; }
+}
+
+// Layout follows the width of the dashboard itself. Selectors are prefixed with
+// .o_vt_sd so they beat the base rules above (same specificity, later wins).
+// ---- narrower than a tablet: two cards per row; phone: one ----
+@container (max-width: 62em) {
+    .o_vt_sd .o_vt_sd_span2, .o_vt_sd .o_vt_sd_span4 { grid-column: span 3; }
+    .o_vt_sd .o_vt_sd_span5 { grid-column: span 6; }
+}
+@container (max-width: 40em) {
+    .o_vt_sd .o_vt_sd_grid { grid-template-columns: minmax(0, 1fr); }
+    .o_vt_sd .o_vt_sd_span2, .o_vt_sd .o_vt_sd_span3, .o_vt_sd .o_vt_sd_span4, .o_vt_sd .o_vt_sd_span5, .o_vt_sd .o_vt_sd_span6 { grid-column: auto; }
+    .o_vt_sd .o_vt_sd_kpi { flex-basis: calc(50% - 0.5em); min-width: 0; }
+    .o_vt_sd .o_vt_sd_kpi_value { font-size: 1.7em; }
+    .o_vt_sd .o_vt_sd_chart { flex-basis: 14em; min-height: 14em; }
+}
+// ---- big screens / projectors: taller charts, larger numbers ----
+@container (min-width: 100em) {
+    .o_vt_sd .o_vt_sd_chart { flex-basis: 19em; min-height: 19em; }
+    .o_vt_sd .o_vt_sd_kpi_value { font-size: 2.4em; }
+}

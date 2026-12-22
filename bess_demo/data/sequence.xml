@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_vt_corrective_action" model="ir.sequence">
+        <field name="name">Corrective Action</field>
+        <field name="code">vt.corrective.action</field>
+        <field name="prefix">CA/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_vt_amc" model="ir.sequence">
+        <field name="name">AMC Contract</field>
+        <field name="code">vt.amc.contract</field>
+        <field name="prefix">AMC/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>
